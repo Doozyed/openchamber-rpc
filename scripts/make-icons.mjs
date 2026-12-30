@@ -21,33 +21,54 @@ const tile = (bg) => `<rect x="${TILE.x}" y="${TILE.y}" width="${TILE.w}" height
 const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">${body}</svg>`;
 
 // --- glyphs -----------------------------------------------------------------
-// OpenChamber: the cube mark from the app's tray-glyph.svg (32-unit grid,
-// hexagon outline + inner edges + two shaded top diamonds). `size` ≈ visual height.
-function chamberGlyph(cx, cy, size, opacity = 1, stroke = '#ffffff') {
-  const half = size / 2;
-  return `<svg x="${cx - half}" y="${cy - half}" width="${size}" height="${size}" viewBox="0.762 1.012 30.476 30.476" opacity="${opacity}">` +
-    `<g fill="none" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">` +
-    `<path d="M16 2.5 L28.5 9.375 L28.5 23 L16 30 L3.5 23 L3.5 9.375 Z"/>` +
-    `<path d="M3.5 9.375 L16 16.25 L28.5 9.375"/><path d="M16 16.25 L16 30"/></g>` +
-    `<path d="M16 3.875 L26 9.375 L16 14.875 L6 9.375 Z" fill="${stroke}" fill-opacity="0.2"/>` +
-    `<path d="M16 5.388 L23.25 9.375 L16 13.363 L8.75 9.375 Z" fill="${stroke}" fill-opacity="0.45"/>` +
-    `</svg>`;
+// OpenChamber: drawn to match the official app icon (icon.png, 1024 box) —
+// white hexagon outline, side faces split in two shades, top face with four
+// nested diamonds. `mode` 'dark' = official greys, 'light' = white tints for
+// the accent working tile.
+function chamberMark(mode) {
+  const light = mode === 'light';
+  const ring = (k) => `${512},${279 - 230 * k} ${512 + 401 * k},279 ${512},${279 + 230 * k} ${512 - 401 * k},279`;
+  const rings = light ? [0.14, 0.26, 0.42, 0.62].map((o) => `fill="#ffffff" fill-opacity="${o}"`) : ['#2a2b2f', '#6c6e74', '#97999e', '#cbccd0'].map((c) => `fill="${c}"`);
+  const face = (id, a, b) => light
+    ? `fill="#ffffff" fill-opacity="${b}"`
+    : `fill="url(#cg-${id})"`;
+  const grad = (id, y1, y2, a, b) => `<linearGradient id="cg-${id}" x1="0" y1="${y1}" x2="0" y2="${y2}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  return `<defs>` +
+    (light ? '' : grad('l1', 279, 753, '#3f4044', '#5a5b5e') + grad('l2', 509, 975, '#3c3c40', '#36373a') +
+      grad('r1', 279, 753, '#5d5e61', '#47484b') + grad('r2', 509, 975, '#4a4b4e', '#46474b')) +
+    `</defs>` +
+    `<polygon points="${ring(1)}" ${rings[0]}/><polygon points="${ring(0.73)}" ${rings[1]}/>` +
+    `<polygon points="${ring(0.53)}" ${rings[2]}/><polygon points="${ring(0.32)}" ${rings[3]}/>` +
+    `<polygon points="110,279 512,509 110,753" ${face('l1', 0, 0.18)}/>` +
+    `<polygon points="512,509 110,753 512,975" ${face('l2', 0, 0.1)}/>` +
+    `<polygon points="913,279 512,509 913,753" ${face('r1', 0, 0.24)}/>` +
+    `<polygon points="512,509 913,753 512,975" ${face('r2', 0, 0.12)}/>` +
+    `<g fill="none" stroke="${light ? '#ffffff' : '#f5f5f7'}" stroke-width="24.5" stroke-linejoin="round" stroke-linecap="round">` +
+    `<polygon points="512,49 913,279 913,753 512,975 110,753 110,279"/>` +
+    `<path d="M110 279 L512 509 L913 279 M512 509 V975"/></g>`;
+}
+// `size` = visible height of the cube (the mark spans 926 units from y 49 to 975).
+function chamberGlyph(cx, cy, size, mode = 'dark') {
+  const s = size / 926;
+  return `<g transform="translate(${cx - 512 * s} ${cy - 512 * s}) scale(${s})">${chamberMark(mode)}</g>`;
 }
 
-// OpenCode: the favicon mark (packages/ui/src/assets/favicon/favicon.svg) — a
-// white square frame with a filled lower block. `size` ≈ visual height.
+// OpenCode: the official favicon mark (packages/ui/src/assets/favicon/favicon.svg)
+// — white square frame with a grey lower block. `size` = frame height (320 of 512).
 const OC_FRAME = 'M384 416H128V96H384V416ZM320 160H192V352H320V160Z';
 const OC_BLOCK = 'M320 224V352H192V224H320Z';
-function codeGlyph(cx, cy, size, opacity = 1, fill = '#ffffff') {
-  const s = size / 320; // frame is 256 wide × 320 tall in the 512 box; size = visible height
-  return `<g transform="translate(${cx - 256 * s} ${cy - 256 * s}) scale(${s})" opacity="${opacity}">` +
-    `<path fill-rule="evenodd" clip-rule="evenodd" d="${OC_FRAME}" fill="${fill}"/>` +
-    `<path d="${OC_BLOCK}" fill="${fill}" fill-opacity="0.3"/></g>`;
+function codeMark(mode) {
+  const block = mode === 'light' ? `<path d="${OC_BLOCK}" fill="#ffffff" fill-opacity="0.35"/>` : `<path d="${OC_BLOCK}" fill="#5a5858"/>`;
+  return `<path fill-rule="evenodd" clip-rule="evenodd" d="${OC_FRAME}" fill="#ffffff"/>${block}`;
+}
+function codeGlyph(cx, cy, size, mode = 'dark') {
+  const s = size / 320; // frame is 256 wide × 320 tall in the 512 box
+  return `<g transform="translate(${cx - 256 * s} ${cy - 256 * s}) scale(${s})">${codeMark(mode)}</g>`;
 }
 
 // --- the state tiles (256 px) -----------------------------------------------
 function brandTiles({ dark, accent, glyph }) {
-  const idle = svg(`${tile(dark)}${glyph(128, 128, 116, 0.78)}`);
+  const idle = svg(`${tile(dark)}${glyph(128, 128, 116, 'dark')}`);
 
   const think = Array.from({ length: THINK_FRAMES }, (_, i) => {
     const dots = [0, 1, 2].map((d) => {
@@ -55,12 +76,12 @@ function brandTiles({ dark, accent, glyph }) {
       const opacity = phase === 0 ? 1 : phase === 1 ? 0.72 : phase === 2 ? 0.48 : 0.3;
       return `<circle cx="${128 + (d - 1) * 46}" cy="197" r="13" fill="#ffffff" fill-opacity="${opacity}"/>`;
     }).join('');
-    return svg(`${tile(dark)}${glyph(128, 94, 100, 1)}${dots}`);
+    return svg(`${tile(dark)}${glyph(128, 91, 102, 'dark')}${dots}`);
   });
 
   const work = Array.from({ length: WORK_FRAMES }, (_, i) => {
     const size = 126 * (0.955 + 0.045 * Math.sin((2 * Math.PI * i) / WORK_FRAMES));
-    return svg(`${tile(accent)}${glyph(128, 128, size, 1)}`);
+    return svg(`${tile(accent)}${glyph(128, 128, size, 'light')}`);
   });
 
   return { idle, think, work };
@@ -264,7 +285,7 @@ function emitBrand(prefix, { dark, accent, glyph }) {
 }
 
 const BRANDS = {
-  openchamber: { dark: '#1b1d23', accent: '#2563eb', glyph: chamberGlyph },
+  openchamber: { dark: '#000000', accent: '#2563eb', glyph: chamberGlyph },
   opencode: { dark: '#131010', accent: '#ef8450', glyph: codeGlyph },
 };
 for (const [prefix, spec] of Object.entries(BRANDS)) emitBrand(prefix, spec);
@@ -275,8 +296,10 @@ for (const [prefix, spec] of Object.entries(BRANDS)) emitBrand(prefix, spec);
 // application (the clientId in config.json), not from the card's images.* URLs.
 const APP_SIZE = 512;
 const APP_ICONS = {
-  openchamber: `<svg xmlns="http://www.w3.org/2000/svg" width="${APP_SIZE}" height="${APP_SIZE}" viewBox="0 0 ${APP_SIZE} ${APP_SIZE}"><rect width="${APP_SIZE}" height="${APP_SIZE}" fill="#2563eb"/>${chamberGlyph(256, 256, 330)}</svg>`,
-  opencode: `<svg xmlns="http://www.w3.org/2000/svg" width="${APP_SIZE}" height="${APP_SIZE}" viewBox="0 0 ${APP_SIZE} ${APP_SIZE}"><rect width="${APP_SIZE}" height="${APP_SIZE}" fill="#131010"/>${codeGlyph(256, 256, 280)}</svg>`,
+  // the official OpenChamber icon: black square + cube
+  openchamber: `<svg xmlns="http://www.w3.org/2000/svg" width="${APP_SIZE}" height="${APP_SIZE}" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#000000"/>${chamberMark('dark')}</svg>`,
+  // the official OpenCode favicon: #131010 square + white frame + grey block
+  opencode: `<svg xmlns="http://www.w3.org/2000/svg" width="${APP_SIZE}" height="${APP_SIZE}" viewBox="0 0 512 512"><rect width="512" height="512" fill="#131010"/>${codeMark('dark')}</svg>`,
 };
 for (const [prefix, svgText] of Object.entries(APP_ICONS)) {
   const img = shoot([svgText], APP_SIZE)[0];
