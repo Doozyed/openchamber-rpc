@@ -38,13 +38,6 @@
     position: sticky; top: 0; height: 100vh; align-self: start; display: flex; flex-direction: column; gap: 26px;
     padding: 26px 16px 22px; border-right: 1px solid var(--line); background: #060608; overflow-y: auto; z-index: 20;
   }
-  .side-brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; color: var(--text); }
-  .side-brand:hover { text-decoration: none; }
-  .mark { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-2); border: 1px solid var(--accent-line); flex: none; transition: background .3s, border-color .3s, color .3s; }
-  .mark svg { width: 20px; height: 20px; display: block; }
-  .side-brand-txt { display: flex; flex-direction: column; line-height: 1.25; }
-  .side-brand-txt b { font-size: 15px; letter-spacing: -.01em; }
-  .side-brand-txt small { color: var(--muted); font-size: 12.5px; }
   .side-nav { display: flex; flex-direction: column; gap: 6px; }
   .nav-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; background: transparent; border: 1px solid transparent; border-radius: 14px; cursor: pointer; transition: background .2s, border-color .2s; }
   .nav-item img { width: 36px; height: 36px; border-radius: 10px; flex: none; display: block; }
@@ -139,7 +132,7 @@
   .tile-note { color: var(--dim); font-size: 12.5px; margin: 14px 0 0; }
 
   /* setup steps */
-  .steps { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 12px; }
+  .steps { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .step { display: flex; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; }
   .num { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent-2); display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; margin-top: 2px; transition: background .3s, border-color .3s, color .3s; }
   .step > div { min-width: 0; flex: 1; }
@@ -183,11 +176,8 @@
   }
 
   @media (max-width: 900px) {
-    body { grid-template-columns: 1fr; }
-    .side { height: auto; flex-direction: row; align-items: center; gap: 10px; padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; background: rgba(6,6,8,.94); backdrop-filter: blur(10px); }
-    .side-brand { padding: 0; flex: none; }
-    .side-brand-txt { display: none; }
-    .mark { width: 34px; height: 34px; }
+    body { grid-template-columns: minmax(0, 1fr); }
+    .side { height: auto; min-width: 0; flex-direction: row; align-items: center; gap: 10px; padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; background: rgba(6,6,8,.94); backdrop-filter: blur(10px); }
     .side-nav { flex-direction: row; gap: 6px; }
     .nav-item { padding: 6px 10px 6px 7px; border-radius: 12px; flex: none; gap: 8px; white-space: nowrap; width: auto; }
     .nav-item img { width: 26px; height: 26px; border-radius: 8px; }
@@ -198,8 +188,8 @@
     .glow { height: 380px; }
   }
   @media (max-width: 760px) {
-    .cards { grid-template-columns: 1fr; }
-    .brands { grid-template-columns: 1fr; }
+    .cards { grid-template-columns: minmax(0, 1fr); }
+    .brands { grid-template-columns: minmax(0, 1fr); }
     .step { padding: 18px; gap: 12px; }
     h1 { max-width: 18ch; }
   }
@@ -207,6 +197,7 @@
     .wrap { width: min(100% - 32px, 960px); }
     .copybox { display: flex; width: 100%; max-width: 380px; margin-left: auto; margin-right: auto; }
     .step .copybox { width: fit-content; }
+    .step .copybox code { white-space: normal; overflow-wrap: anywhere; }
     .frames { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dc { padding: 16px; }
     .dc-art { width: 76px; height: 76px; }
@@ -220,12 +211,6 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <aside class="side">
-  <a class="side-brand" href="#openchamber" aria-label="Doozyed RPC home">
-    <span class="mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M7.2 7.2a6.8 6.8 0 0 0 0 9.6M16.8 7.2a6.8 6.8 0 0 1 0 9.6"/><path d="M4.3 4.3a10.9 10.9 0 0 0 0 15.4M19.7 4.3a10.9 10.9 0 0 1 0 15.4" opacity=".45"/></svg>
-    </span>
-    <span class="side-brand-txt"><b>doozyed rpc</b><small>live status on Discord</small></span>
-  </a>
   <nav class="side-nav" aria-label="Choose an RPC">
     <button class="nav-item" type="button" data-go="chatgpt">
       <img src="assets/chatgpt-app-icon.png" alt="" width="36" height="36">
@@ -300,12 +285,12 @@
     <section class="band wrap">
       <p class="kicker">Icons</p>
       <h2>It even changes the picture.</h2>
-      <p class="sub">Each state has its own icon &mdash; the working one turns green and pulses.</p>
+      <p class="sub">Each state has its own animated tile &mdash; idle dozes off with little z's, thinking types, and working turns green.</p>
       <div class="brands single">
         <div class="brand">
           <div class="brand-head"><img src="assets/chatgpt-idle.png" alt="" width="24" height="24"><b>ChatGPT</b><span>chatgpt-rpc</span></div>
           <div class="frames">
-            <figure><img src="assets/chatgpt-idle.png" alt="Idle icon: grey blossom on a dark tile" loading="lazy"><figcaption>Idle</figcaption></figure>
+            <figure><img src="assets/chatgpt-idle.gif" alt="Idle icon: grey blossom dozing on a dark tile with floating z's" loading="lazy"><figcaption>Idle</figcaption></figure>
             <figure><img src="assets/chatgpt-thinking.gif" alt="Thinking icon: white blossom with typing dots" loading="lazy"><figcaption>Thinking</figcaption></figure>
             <figure><img src="assets/chatgpt-working.gif" alt="Working icon: green tile with a white blossom" loading="lazy"><figcaption>Working</figcaption></figure>
             <figure><img src="assets/chatgpt-app-icon.png" alt="ChatGPT app icon" loading="lazy"><figcaption>Voice badge</figcaption></figure>
@@ -600,14 +585,14 @@
     <section class="band wrap">
       <p class="kicker">Icons</p>
       <h2>Two apps, two looks.</h2>
-      <p class="sub">It even changes the picture &mdash; each state has its own image, and the working one turns into a little animation.</p>
+      <p class="sub">It even changes the picture &mdash; each state has its own image, and the working one bounces with a little glow under it.</p>
       <div class="brands">
         <div class="brand">
           <div class="brand-head"><img src="assets/openchamber-idle.png" alt="" width="24" height="24"><b>OpenChamber</b><span>openchamber-rpc</span></div>
           <div class="frames">
             <figure><img src="assets/openchamber-idle.png" alt="OpenChamber idle icon: white cube outline on a dark tile" loading="lazy"><figcaption>Idle</figcaption></figure>
             <figure><img src="assets/openchamber-thinking.gif" alt="OpenChamber thinking icon: cube with typing dots" loading="lazy"><figcaption>Thinking</figcaption></figure>
-            <figure><img src="assets/openchamber-working.gif" alt="OpenChamber working icon: blue tile with a white cube" loading="lazy"><figcaption>Working</figcaption></figure>
+            <figure><img src="assets/openchamber-working.gif" alt="OpenChamber working icon: blue tile with a bouncing white cube" loading="lazy"><figcaption>Working</figcaption></figure>
           </div>
         </div>
         <div class="brand">
@@ -615,7 +600,7 @@
           <div class="frames">
             <figure><img src="assets/opencode-idle.png" alt="OpenCode idle icon: white frame with a grey block on a dark tile" loading="lazy"><figcaption>Idle</figcaption></figure>
             <figure><img src="assets/opencode-thinking.gif" alt="OpenCode thinking icon: frame with typing dots" loading="lazy"><figcaption>Thinking</figcaption></figure>
-            <figure><img src="assets/opencode-working.gif" alt="OpenCode working icon: orange tile with a white frame" loading="lazy"><figcaption>Working</figcaption></figure>
+            <figure><img src="assets/opencode-working.gif" alt="OpenCode working icon: orange tile with a bouncing white frame" loading="lazy"><figcaption>Working</figcaption></figure>
           </div>
         </div>
       </div>
@@ -639,7 +624,7 @@
             <h3>Make a Discord app for your icon</h3>
             <p>Your voice-chat badge is the icon of a Discord app you own. Go to discord.com/developers/applications &rarr; New Application &rarr; name it OpenChamber &rarr; upload the icon below in General Information &rarr; copy the Application ID.</p>
             <div class="dls">
-              <a class="dl" href="assets/openchamber-app-icon.png" download="openchamber-app-icon.png"><img src="assets/openchamber-app-icon.png" alt="" width="22" height="22">OpenChamber icon <small>PNG &middot; 1024&times;1024</small></a>
+              <a class="dl" href="assets/openchamber-app-icon.png" download="openchamber-app-icon.png"><img src="assets/openchamber-app-icon.png" alt="" width="22" height="22">OpenChamber icon <small>PNG &middot; 512&times;512</small></a>
               <a class="dl" href="assets/opencode-app-icon.png" download="opencode-app-icon.png"><img src="assets/opencode-app-icon.png" alt="" width="22" height="22">OpenCode icon <small>PNG &middot; 512&times;512</small></a>
             </div>
           </div>

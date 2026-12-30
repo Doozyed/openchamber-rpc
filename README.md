@@ -52,7 +52,7 @@ GPT-6.3 Astra · high effort
 - **Working** — a tool is executing. The line after the model names the tool in plain words: `running git status`, `editing App.tsx`, `reading config.json`, `searching the code`, `fetching example.com`, `running node`, `subagent: explore the repo`, `compacting context`, `responding`, …
 - **Thinking** — the model is reasoning, between tool calls or before its first one.
 - **Idle** — the last turn finished. The card rests on `Idle in Vexia Bot` and cycles every 12 s to `This chat · 1.8M tokens` with the input / output / thinking split. After `staleMin` minutes without any session writes (default 10) the card clears itself.
-- The big image is an animated GIF: pulsing dots while thinking, a scanning progress bar with the client's glyph while working.
+- The big image is an animated GIF: pulsing dots while thinking, the client's glyph bouncing with a little glow under it while working.
 - The hover text under the image carries the session counters: `DeepSeek V4.1 Flash · max effort · 2.1M tokens` / `Reasoning with DeepSeek V4.1 Flash` / `1.8M tokens in this chat`.
 
 Nothing is sent to any server of ours — the daemon reads the local database and talks to Discord over its local socket.

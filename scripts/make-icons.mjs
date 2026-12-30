@@ -79,9 +79,12 @@ function brandTiles({ dark, accent, glyph }) {
     return svg(`${tile(dark)}${glyph(128, 91, 102, 'dark')}${dots}`);
   });
 
+  // working: two hops per loop, with a soft glow under it that dims as it lifts off.
   const work = Array.from({ length: WORK_FRAMES }, (_, i) => {
-    const size = 126 * (0.955 + 0.045 * Math.sin((2 * Math.PI * i) / WORK_FRAMES));
-    return svg(`${tile(accent)}${glyph(128, 128, size, 'light')}`);
+    const lift = Math.abs(Math.sin((2 * Math.PI * i) / WORK_FRAMES)); // 0 on the ground, 1 at the top
+    const glow = `<ellipse cx="128" cy="199" rx="${(44 - 10 * lift).toFixed(1)}" ry="${(8 - 1.6 * lift).toFixed(1)}" fill="#ffffff" fill-opacity="${(0.66 - 0.16 * lift).toFixed(3)}"/>` +
+      `<ellipse cx="128" cy="199" rx="${(27 - 6 * lift).toFixed(1)}" ry="${(4.8 - 1.0 * lift).toFixed(1)}" fill="#ffffff" fill-opacity="${(0.86 - 0.3 * lift).toFixed(3)}"/>`;
+    return svg(`${tile(accent)}${glow}${glyph(128, 128 - 18 * lift, 116, 'light')}`);
   });
 
   return { idle, think, work };
