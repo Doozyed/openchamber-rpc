@@ -1,541 +1,788 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-area="openchamber">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#000000">
-<title>openchamber-rpc — show what you're building on Discord</title>
-<meta name="description" content="openchamber-rpc puts a live status on your Discord profile while you code with AI in OpenChamber or OpenCode. One install, it figures out which app you're using by itself.">
-<link rel="icon" type="image/png" href="assets/openchamber-app-icon.png">
+<title>openchamber-rpc — live OpenChamber &amp; OpenCode status on Discord</title>
+<meta name="description" content="Free, open-source Discord Rich Presence for ChatGPT, Claude Code, OpenChamber and OpenCode — live status, icons and tokens on your Discord profile.">
+<meta name="theme-color" content="#3b82f6">
+<link rel="icon" href="assets/openchamber-app-icon.png">
 <style>
-  :root {
-    --bg: #000;
-    --panel: #0b0b0d;
-    --panel-2: #111114;
-    --line: rgba(255, 255, 255, .09);
-    --line-2: rgba(255, 255, 255, .16);
-    --text: #f4f4f6;
-    --dim: #9797a1;
-    --faint: #5f5f68;
-    --blue: #3b74ff;
-    --orange: #f0885c;
-    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-  }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  :root {
+    --bg: #000; --panel: #0c0c0f; --text: #f5f5f6; --muted: #a3a3ad; --dim: #74747f;
+    --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.14);
+    --accent: #3b82f6; --accent-2: #60a5fa; --accent-soft: rgba(59,130,246,.15); --accent-line: rgba(59,130,246,.5); --glow: rgba(37,99,235,.3);
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  html[data-area="chatgpt"] { --accent: #10a37f; --accent-2: #34d399; --accent-soft: rgba(16,163,127,.16); --accent-line: rgba(16,163,127,.55); --glow: rgba(16,163,127,.3); }
+  html[data-area="claude"] { --accent: #d97757; --accent-2: #f2a381; --accent-soft: rgba(217,119,87,.17); --accent-line: rgba(217,119,87,.55); --glow: rgba(217,119,87,.3); }
+
+  html { scroll-behavior: smooth; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
-    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-    overflow-x: clip;
+    font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    overflow-x: clip; display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100vh;
   }
-  a { color: inherit; }
-  img { display: block; }
-  code, .mono { font-family: var(--mono); }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img { max-width: 100%; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; border-radius: 6px; }
+  .skip { position: absolute; left: -999px; top: 10px; z-index: 50; background: #fff; color: #000; padding: 8px 14px; border-radius: 10px; }
+  .skip:focus { left: 10px; }
 
-  /* header */
-  header { border-bottom: 1px solid var(--line); }
-  .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; flex: none; }
-  .brand img { width: 28px; height: 28px; border-radius: 8px; }
-  .nav-links { display: flex; align-items: center; gap: 6px; }
-  .nav-links a {
-    text-decoration: none; font-size: 14px; color: var(--dim); padding: 8px 12px; border-radius: 999px;
-    transition: color .15s, background .15s;
+  /* sidebar */
+  .side {
+    position: sticky; top: 0; height: 100vh; align-self: start; display: flex; flex-direction: column; gap: 26px;
+    padding: 26px 16px 22px; border-right: 1px solid var(--line); background: #060608; overflow-y: auto; z-index: 20;
   }
-  .nav-links a:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
-  .nav-links a.pill { color: var(--text); border: 1px solid var(--line-2); }
+  .side-brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; color: var(--text); }
+  .side-brand:hover { text-decoration: none; }
+  .mark { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-2); border: 1px solid var(--accent-line); flex: none; transition: background .3s, border-color .3s, color .3s; }
+  .mark svg { width: 20px; height: 20px; display: block; }
+  .side-brand-txt { display: flex; flex-direction: column; line-height: 1.25; }
+  .side-brand-txt b { font-size: 15px; letter-spacing: -.01em; }
+  .side-brand-txt small { color: var(--muted); font-size: 12.5px; }
+  .side-nav { display: flex; flex-direction: column; gap: 6px; }
+  .nav-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; background: transparent; border: 1px solid transparent; border-radius: 14px; cursor: pointer; transition: background .2s, border-color .2s; }
+  .nav-item img { width: 36px; height: 36px; border-radius: 10px; flex: none; display: block; }
+  .nav-txt { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+  .nav-txt b { font-size: 14.5px; font-weight: 650; }
+  .nav-txt small { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-item:hover { background: rgba(255,255,255,.05); }
+  .nav-item[aria-current="page"] { background: var(--accent-soft); border-color: var(--accent-line); }
+  .side-foot { margin-top: auto; padding: 0 8px; font-size: 12.5px; color: var(--dim); display: grid; gap: 8px; }
+  .side-foot p { margin: 0; }
+  .side-foot a { color: var(--muted); }
+
+  /* main */
+  main { position: relative; min-width: 0; }
+  .glow { position: absolute; inset: 0 0 auto 0; height: 560px; pointer-events: none; background: radial-gradient(58% 100% at 50% 0%, var(--glow), transparent 70%); z-index: 0; }
+  .page { position: relative; z-index: 1; }
+  .page[hidden] { display: none; }
+  @keyframes pagein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .page:not([hidden]) { animation: pagein .28s ease both; }
+  .wrap { width: min(100% - 48px, 960px); margin-inline: auto; }
 
   /* hero */
-  .hero { text-align: center; padding: 88px 0 72px; position: relative; overflow: hidden; }
-  .hero::before {
-    content: ""; position: absolute; inset: -40% 0 auto; height: 520px; pointer-events: none;
-    background: radial-gradient(ellipse 46% 52% at 50% 62%, rgba(59, 116, 255, .16), transparent 70%);
-  }
-  .hero > * { position: relative; }
-  .eyebrow {
-    display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dim);
-    border: 1px solid var(--line); background: rgba(255, 255, 255, .03);
-    border-radius: 999px; padding: 6px 14px; margin: 0 0 26px;
-  }
-  .eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); display: inline-block; }
-  h1 {
-    margin: 0 auto 22px; max-width: 820px;
-    font-size: clamp(2.5rem, 7vw, 4.9rem); line-height: 1; letter-spacing: -.045em; font-weight: 700;
-    text-wrap: balance;
-  }
-  .hero p.lead { margin: 0 auto 34px; max-width: 600px; font-size: clamp(16px, 2.2vw, 19px); color: var(--dim); text-wrap: balance; }
-  .hero p.lead b { color: var(--text); font-weight: 600; }
-
-  .copybox {
-    display: inline-flex; align-items: center; gap: 12px; max-width: 100%;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-    padding: 6px 6px 6px 18px; box-shadow: 0 0 0 6px rgba(255, 255, 255, .02);
-  }
-  .copybox code { font-size: 15px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .copybox code::before { content: "$ "; color: var(--faint); user-select: none; }
-  button.copy {
-    appearance: none; border: 0; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600;
-    color: #000; background: #f4f4f6; border-radius: 10px; padding: 9px 16px; white-space: nowrap;
-    transition: transform .12s, background .15s;
-  }
-  button.copy:hover { background: #fff; }
-  button.copy:active { transform: scale(.96); }
-  button.copy.done { background: #1b8f4d; color: #fff; }
-  .hero small.fine { display: block; margin-top: 16px; font-size: 13px; color: var(--faint); }
+  .hero { padding: 84px 0 52px; text-align: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); border: 1px solid var(--line); background: rgba(255,255,255,.03); padding: 6px 14px; border-radius: 999px; }
+  .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 10px var(--accent); }
+  h1 { font-size: clamp(2.3rem, 5.2vw, 4.35rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; margin: 22px auto 18px; max-width: 16ch; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--accent-2); }
+  .lead { font-size: 1.1rem; color: var(--muted); max-width: 610px; margin: 0 auto; text-wrap: pretty; }
+  .copybox { display: inline-flex; align-items: center; gap: 12px; margin: 28px auto 0; padding: 6px 6px 6px 16px; background: #0f0f13; border: 1px solid var(--line-2); border-radius: 14px; max-width: 100%; }
+  .copybox .prompt { color: var(--accent-2); margin-right: 6px; user-select: none; }
+  .copybox code { font-family: var(--mono); font-size: 14.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .copy { border: 0; border-radius: 10px; padding: 8px 14px; font-size: 13.5px; font-weight: 650; background: var(--accent); color: #fff; cursor: pointer; transition: background .2s, transform .1s; flex: none; }
+  .copy:hover { background: var(--accent-2); }
+  .copy:active { transform: scale(.97); }
+  .copy.done { background: #fff; color: #000; }
+  .note { color: var(--dim); font-size: 13px; margin: 14px 0 0; }
 
   /* sections */
-  section { padding: 76px 0; border-top: 1px solid var(--line); }
-  .sec-head { margin: 0 0 36px; }
-  .sec-head .k { font-size: 12.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin: 0 0 10px; }
-  h2 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.5rem); letter-spacing: -.035em; line-height: 1.08; font-weight: 700; text-wrap: balance; }
-  .sec-head p { margin: 12px 0 0; color: var(--dim); max-width: 560px; }
+  .band { padding: 44px 0; }
+  .kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-2); font-weight: 650; margin: 0 0 10px; }
+  h2 { font-size: clamp(1.75rem, 3.3vw, 2.45rem); letter-spacing: -.025em; line-height: 1.1; font-weight: 760; margin: 0 0 12px; text-wrap: balance; }
+  .sub { color: var(--muted); margin: 0 0 22px; max-width: 580px; }
+  .preview { text-align: center; display: flex; flex-direction: column; align-items: center; }
 
-  /* discord demo */
-  .demo { display: flex; flex-direction: column; align-items: center; gap: 22px; }
-  .dc {
-    width: min(680px, 100%); background: #1e1f22; border: 1px solid rgba(255, 255, 255, .08);
-    border-radius: 18px; padding: 22px 24px 24px; text-align: left;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
-  }
-  .dc-top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-  .dc-av {
-    width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none;
-    background: linear-gradient(135deg, #5865f2, #3b74ff); color: #fff; font-weight: 700; font-size: 19px;
-  }
-  .dc-name { font-weight: 650; font-size: 15.5px; line-height: 1.25; }
-  .dc-playing { font-size: 13px; color: #b5bac1; line-height: 1.35; }
-  .dc-playing b { color: #fff; font-weight: 600; }
-  .dc-body { display: flex; gap: 18px; align-items: center; }
-  .dc-img { width: 104px; height: 104px; border-radius: 22px; flex: none; }
-  .dc-info { min-width: 0; flex: 1; }
-  .dc-details { font-size: 16px; font-weight: 650; color: #fff; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dc-state { font-size: 14px; color: #b5bac1; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* discord card mock */
+  .dc { width: min(100%, 660px); margin: 26px auto 0; text-align: left; background: linear-gradient(180deg, #2a2c31, #222429); border: 1px solid rgba(255,255,255,.07); border-radius: 18px; padding: 20px 22px; box-shadow: 0 24px 70px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.4); }
+  .dc-head { display: flex; align-items: center; gap: 12px; }
+  .dc-avatar { width: 38px; height: 38px; border-radius: 50%; background: #5865f2; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff; flex: none; }
+  .dc-head > div { display: flex; flex-direction: column; line-height: 1.3; }
+  .dc-head b { font-size: 15px; }
+  .dc-head span { font-size: 12.5px; color: #b5bac1; }
+  .dc-head span strong { color: #f2f3f5; font-weight: 650; }
+  .dc-body { display: flex; gap: 16px; margin-top: 16px; align-items: flex-start; }
+  .dc-art { width: 92px; height: 92px; border-radius: 14px; flex: none; display: block; background: #111; object-fit: cover; }
+  .dc-info { flex: 1; min-width: 0; }
+  .dc-details { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dc-state { color: #b5bac1; font-size: 13px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
   .dc-elapsed { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: #949ba4; }
-  .dc-elapsed i { width: 7px; height: 7px; border-radius: 50%; background: #23a55a; box-shadow: 0 0 0 0 rgba(35, 165, 90, .6); animation: ping 2.4s ease-out infinite; }
-  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(35, 165, 90, .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(35, 165, 90, 0); } }
-  .dc-badge { width: 22px; height: 22px; border-radius: 6px; flex: none; }
-  .switch { display: inline-flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px; }
-  .sw {
-    appearance: none; border: 0; background: transparent; color: var(--dim); cursor: pointer;
-    font: inherit; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;
-    padding: 8px 16px 8px 10px; border-radius: 999px; transition: background .18s, color .18s;
-  }
-  .sw img { width: 22px; height: 22px; border-radius: 6px; }
-  .sw:hover { color: var(--text); }
-  .sw.is-on { background: #f4f4f6; color: #000; }
+  .dc-elapsed i { width: 7px; height: 7px; border-radius: 50%; background: #23a55a; animation: ping 2.4s ease-out infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(35,165,90,.55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(35,165,90,0); } }
+  .dc-badge { width: 22px; height: 22px; border-radius: 6px; flex: none; display: block; }
+
+  .switch { display: flex; gap: 4px; margin: 22px auto 0; padding: 4px; border-radius: 14px; background: #0f0f13; border: 1px solid var(--line); width: fit-content; }
+  .switch button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 9px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .switch button img { width: 22px; height: 22px; border-radius: 6px; display: block; }
+  .switch button[aria-pressed="true"] { background: #fff; color: #000; }
 
   /* cards */
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 24px; }
-  .card h3 { margin: 16px 0 6px; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
-  .card p { margin: 0; color: var(--dim); font-size: 14.5px; }
-  .card .visual { height: 64px; display: flex; align-items: center; gap: 6px; }
-  .card .visual img { width: 48px; height: 48px; border-radius: 12px; }
-  .card .visual .pill {
-    font-family: var(--mono); font-size: 12.5px; color: var(--text); background: var(--panel-2);
-    border: 1px solid var(--line); border-radius: 10px; padding: 6px 11px; white-space: nowrap;
-  }
-  .card .visual .arrow { color: var(--faint); font-size: 13px; padding: 0 2px; }
-
-  /* steps */
-  .steps { display: grid; gap: 14px; counter-reset: step; }
-  .step {
-    display: grid; grid-template-columns: 38px 1fr; gap: 18px; align-items: start;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 24px 26px;
-  }
-  .step::before {
-    counter-increment: step; content: counter(step);
-    width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
-    background: #f4f4f6; color: #000; font-weight: 700; font-size: 15px;
-  }
-  .step h3 { margin: 6px 0 4px; font-size: 17.5px; font-weight: 650; letter-spacing: -.01em; }
-  .step p { margin: 0 0 12px; color: var(--dim); font-size: 14.5px; max-width: 620px; }
-  .step .copybox { display: flex; width: fit-content; max-width: 100%; padding: 5px 5px 5px 14px; box-shadow: none; }
-  .step .copybox code { font-size: 13.5px; }
-  .step .copybox button.copy { padding: 7px 13px; font-size: 12.5px; }
-  .dl-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-  a.dl {
-    display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 13.5px; font-weight: 600;
-    color: var(--text); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 11px; padding: 7px 13px 7px 8px;
-    transition: border-color .15s, background .15s;
-  }
-  a.dl:hover { background: #1a1a1f; border-color: rgba(255, 255, 255, .3); }
-  a.dl img { width: 22px; height: 22px; border-radius: 6px; }
-  a.dl span { color: var(--faint); font-weight: 500; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+  .card h3 { margin: 6px 0 0; font-size: 16.5px; letter-spacing: -.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .visual { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 34px; }
+  .visual .arrow { color: var(--dim); }
+  .visual img { width: 30px; height: 30px; border-radius: 8px; display: block; }
+  .pill { display: inline-flex; align-items: center; font-family: var(--mono); font-size: 12.5px; padding: 5px 10px; border-radius: 9px; background: rgba(255,255,255,.05); border: 1px solid var(--line); color: #d8d8de; white-space: nowrap; }
 
   /* icon gallery */
-  .brandcard .head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
-  .brandcard .head img { width: 30px; height: 30px; border-radius: 8px; }
-  .brandcard .head b { font-size: 17px; font-weight: 650; }
-  .brandcard .head span { margin-left: auto; font-size: 12.5px; color: var(--faint); font-family: var(--mono); }
-  .frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .frame { text-align: center; }
-  .frame img { width: 100%; max-width: 120px; aspect-ratio: 1; margin: 0 auto; }
-  .frame small { display: block; margin-top: 8px; font-size: 12.5px; color: var(--faint); }
+  .brands { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+  .brands.single { grid-template-columns: minmax(0, 580px); justify-content: center; }
+  .brand { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px 18px 20px; }
+  .brand-head { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; }
+  .brand-head img { width: 24px; height: 24px; border-radius: 7px; display: block; }
+  .brand-head b { font-size: 14.5px; }
+  .brand-head span { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .brands:not(.single) .frames { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .frames figure { margin: 0; text-align: center; }
+  .frames img { width: 100%; aspect-ratio: 1; display: block; border-radius: 22%; }
+  .frames figcaption { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .tile-note { color: var(--dim); font-size: 12.5px; margin: 14px 0 0; }
 
-  /* table */
-  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
+  /* setup steps */
+  .steps { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 12px; }
+  .step { display: flex; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; }
+  .num { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent-2); display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; margin-top: 2px; transition: background .3s, border-color .3s, color .3s; }
+  .step > div { min-width: 0; flex: 1; }
+  .step h3 { margin: 0 0 4px; font-size: 16.5px; letter-spacing: -.01em; }
+  .step p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 660px; }
+  .step .copybox { display: flex; width: fit-content; max-width: 100%; margin: 14px 0 0; padding: 5px 5px 5px 14px; box-shadow: none; }
+  .dls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .dl { display: inline-flex; align-items: center; gap: 9px; padding: 9px 14px 9px 10px; border-radius: 12px; border: 1px solid var(--line-2); background: #0f0f13; color: var(--text); font-size: 13.5px; font-weight: 600; }
+  .dl img { width: 22px; height: 22px; border-radius: 6px; display: block; }
+  .dl small { color: var(--dim); font-weight: 500; font-size: 12px; }
+  .dl:hover { border-color: var(--accent-line); text-decoration: none; }
+
+  /* commands table */
+  .tablewrap { margin-top: 22px; border: 1px solid var(--line); border-radius: 18px; overflow-x: auto; background: var(--panel); }
   table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-  th, td { text-align: left; padding: 13px 20px; border-bottom: 1px solid var(--line); }
-  tr:last-child td { border-bottom: 0; }
-  th { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
-  td:first-child { font-family: var(--mono); font-size: 13.5px; color: var(--text); white-space: nowrap; }
-  td:last-child { color: var(--dim); }
+  th { text-align: left; font-size: 11.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--dim); font-weight: 650; padding: 14px 20px 10px; }
+  td { padding: 12px 20px; border-top: 1px solid var(--line); vertical-align: top; }
+  td:first-child { white-space: nowrap; }
+  td code { font-family: var(--mono); font-size: 13px; background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; color: var(--text); white-space: nowrap; }
+  td:last-child { color: var(--muted); }
 
   /* faq */
-  details { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 0 22px; }
-  details + details { margin-top: 10px; }
-  summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 600; font-size: 15.5px; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+  .faq { margin-top: 20px; display: grid; gap: 10px; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 0 20px; }
+  summary { cursor: pointer; padding: 16px 0; font-weight: 650; font-size: 15.5px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; color: var(--faint); font-weight: 400; font-size: 20px; line-height: 1; transition: transform .2s; }
-  details[open] summary::after { transform: rotate(45deg); }
-  details p { margin: 0 0 18px; color: var(--dim); font-size: 14.5px; max-width: 680px; }
-  details p code, .faq code { font-size: 13px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+  summary::after { content: "+"; color: var(--accent-2); font-size: 20px; font-weight: 400; line-height: 1; }
+  details[open] summary::after { content: "\2013"; }
+  details p { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; max-width: 680px; }
 
-  footer { border-top: 1px solid var(--line); padding: 34px 0 44px; }
-  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; font-size: 13.5px; color: var(--faint); }
-  .foot a { color: var(--dim); text-decoration: none; }
-  .foot a:hover { color: var(--text); }
-  .foot nav { display: flex; gap: 18px; }
+  /* page footer */
+  .page-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 34px 0 46px; margin-top: 26px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); }
+  .srclink { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text); font-weight: 600; font-size: 13px; }
+  .srclink:hover { border-color: var(--accent-line); text-decoration: none; }
+  .page-foot span { flex-basis: 100%; }
 
-  @media (max-width: 860px) {
-    .grid3 { grid-template-columns: 1fr; }
-    .grid2 { grid-template-columns: 1fr; }
-    section { padding: 58px 0; }
-    .hero { padding: 64px 0 56px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .page:not([hidden]) { animation: none; }
+    .dc-elapsed i { animation: none; }
   }
-  @media (max-width: 640px) {
-    .nav-links a:not(.pill) { display: none; }
+
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; }
+    .side { height: auto; flex-direction: row; align-items: center; gap: 10px; padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; background: rgba(6,6,8,.94); backdrop-filter: blur(10px); }
+    .side-brand { padding: 0; flex: none; }
+    .side-brand-txt { display: none; }
+    .mark { width: 34px; height: 34px; }
+    .side-nav { flex-direction: row; gap: 6px; }
+    .nav-item { padding: 6px 10px 6px 7px; border-radius: 12px; flex: none; gap: 8px; white-space: nowrap; width: auto; }
+    .nav-item img { width: 26px; height: 26px; border-radius: 8px; }
+    .nav-txt small { display: none; }
+    .nav-txt b { font-size: 13px; }
+    .side-foot { display: none; }
+    .hero { padding: 54px 0 38px; }
+    .glow { height: 380px; }
+  }
+  @media (max-width: 760px) {
+    .cards { grid-template-columns: 1fr; }
+    .brands { grid-template-columns: 1fr; }
+    .step { padding: 18px; gap: 12px; }
+    h1 { max-width: 18ch; }
+  }
+  @media (max-width: 520px) {
+    .wrap { width: min(100% - 32px, 960px); }
     .copybox { display: flex; width: 100%; max-width: 380px; margin-left: auto; margin-right: auto; }
     .step .copybox { width: fit-content; }
-    .dc { padding: 18px 16px 18px; }
-    .card { padding: 20px; }
-    .step { padding: 20px; }
+    .frames { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dc { padding: 16px; }
+    .dc-art { width: 76px; height: 76px; }
+    .dc-badge { width: 20px; height: 20px; }
+    th, td { padding-left: 14px; padding-right: 14px; }
+    td:first-child { white-space: normal; }
   }
-  @media (max-width: 480px) {
-    .dc-body { gap: 14px; }
-    .dc-img { width: 84px; height: 84px; border-radius: 18px; }
-    .step { grid-template-columns: 1fr; gap: 10px; padding: 20px; }
-    .copybox code { font-size: 13px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    * { animation: none !important; transition: none !important; }
-  }
-  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="#top"><img src="assets/openchamber-app-icon.png" alt="">openchamber-rpc</a>
-    <nav class="nav-links" aria-label="Links">
-      <a href="#how">How it works</a>
-      <a href="#setup">Setup</a>
-      <a href="#faq">FAQ</a>
-      <a class="pill" href="https://github.com/Doozyed/openchamber-rpc" rel="noopener">GitHub ↗</a>
-    </nav>
+<aside class="side">
+  <a class="side-brand" href="#openchamber" aria-label="Doozyed RPC home">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M7.2 7.2a6.8 6.8 0 0 0 0 9.6M16.8 7.2a6.8 6.8 0 0 1 0 9.6"/><path d="M4.3 4.3a10.9 10.9 0 0 0 0 15.4M19.7 4.3a10.9 10.9 0 0 1 0 15.4" opacity=".45"/></svg>
+    </span>
+    <span class="side-brand-txt"><b>doozyed rpc</b><small>live status on Discord</small></span>
+  </a>
+  <nav class="side-nav" aria-label="Choose an RPC">
+    <button class="nav-item" type="button" data-go="chatgpt">
+      <img src="assets/chatgpt-app-icon.png" alt="" width="36" height="36">
+      <span class="nav-txt"><b>chatgpt-rpc</b><small>ChatGPT · Codex CLI</small></span>
+    </button>
+    <button class="nav-item" type="button" data-go="claude">
+      <img src="assets/claude-app-icon.png" alt="" width="36" height="36">
+      <span class="nav-txt"><b>claude-rpc</b><small>Claude Code</small></span>
+    </button>
+    <button class="nav-item" type="button" data-go="openchamber">
+      <img src="assets/openchamber-app-icon.png" alt="" width="36" height="36">
+      <span class="nav-txt"><b>openchamber-rpc</b><small>OpenChamber · OpenCode</small></span>
+    </button>
+  </nav>
+  <div class="side-foot">
+    <p>Free and open source. Pick one — they can all run at the same time.</p>
+    <a href="https://github.com/Doozyed" target="_blank" rel="noopener">github.com/Doozyed &#8599;</a>
   </div>
-</header>
+</aside>
 
-<main id="top">
+<main id="main">
+  <div class="glow" aria-hidden="true"></div>
 
-  <div class="hero wrap">
-    <p class="eyebrow"><i></i>Free · open source · Windows, macOS, Linux</p>
-    <h1>Show what you're building on&nbsp;Discord.</h1>
-    <p class="lead">A tiny app that puts a live status on your Discord profile while you code with AI in <b>OpenChamber</b> or <b>OpenCode</b>. One install — it figures out which one you're using by itself.</p>
-    <div class="copybox">
-      <code>npx -y openchamber-rpc setup</code>
-      <button class="copy" type="button" data-copy="npx -y openchamber-rpc setup">Copy</button>
-    </div>
-    <small class="fine">Needs Node 22.5+ and the Discord desktop app.</small>
-  </div>
+  <!-- ============ ChatGPT ============ -->
+  <section class="page" data-page="chatgpt" hidden>
+    <header class="hero wrap">
+      <span class="eyebrow"><i></i>Free &middot; open source &middot; Windows, macOS, Linux</span>
+      <h1>Show what you're building on <em>ChatGPT</em>.</h1>
+      <p class="lead">A tiny app that puts a live status on your Discord profile while you work in the ChatGPT desktop app or the Codex CLI. One install &mdash; it reads your session and does the rest.</p>
+      <div class="copybox"><code><span class="prompt">$</span> npx -y chatgpt-rpc setup</code><button class="copy" type="button">Copy</button></div>
+      <p class="note">Needs Node 18+ and the Discord desktop app.</p>
+    </header>
 
-  <section id="demo">
-    <div class="wrap">
-      <div class="sec-head" style="text-align:center; margin-left:auto; margin-right:auto;">
-        <p class="k">Live preview</p>
-        <h2>This is what your friends see.</h2>
-      </div>
-      <div class="demo">
-        <div class="dc" aria-live="polite">
-          <div class="dc-top">
-            <div class="dc-av" aria-hidden="true">J</div>
-            <div>
-              <div class="dc-name">jules</div>
-              <div class="dc-playing">Playing <b id="dcApp">OpenChamber</b></div>
-            </div>
-          </div>
-          <div class="dc-body">
-            <img id="dcImg" class="dc-img" src="assets/openchamber-working.gif" width="104" height="104" alt="">
-            <div class="dc-info">
-              <div id="dcDetails" class="dc-details">Working in vexia-bot</div>
-              <div id="dcState" class="dc-state">DeepSeek V4.1 Flash · running git status</div>
-              <div class="dc-foot">
-                <div class="dc-elapsed"><i></i>for 2h 14m</div>
-                <img id="dcBadge" class="dc-badge" src="assets/openchamber-app-icon.png" width="22" height="22" alt="Voice chat badge">
-              </div>
-            </div>
+    <section class="band wrap preview" aria-label="Preview">
+      <p class="kicker">Live preview</p>
+      <h2>This is what your friends see.</h2>
+      <div class="dc" aria-hidden="true">
+        <div class="dc-head"><span class="dc-avatar">J</span><div><b>jules</b><span>Playing <strong>ChatGPT</strong></span></div></div>
+        <div class="dc-body">
+          <img class="dc-art" src="assets/chatgpt-working.gif" alt="" width="92" height="92">
+          <div class="dc-info">
+            <div class="dc-details">Working in my-app</div>
+            <div class="dc-state">GPT-6.3 Astra &middot; running git status</div>
+            <div class="dc-foot"><div class="dc-elapsed"><i></i>for 12m</div><img class="dc-badge" src="assets/chatgpt-app-icon.png" alt="" width="22" height="22"></div>
           </div>
         </div>
-        <div class="switch" role="tablist" aria-label="Pick an app to preview">
-          <button class="sw is-on" type="button" data-client="openchamber" aria-pressed="true"><img src="assets/openchamber-idle.png" alt="">OpenChamber</button>
-          <button class="sw" type="button" data-client="opencode" aria-pressed="false"><img src="assets/opencode-idle.png" alt="">OpenCode</button>
-        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="what">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="k">What it shows</p>
-        <h2>Three things. All automatic.</h2>
+    <section class="band wrap">
+      <p class="kicker">What it shows</p>
+      <h2>Three things. All automatic.</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="visual"><span class="pill">Thinking&hellip;</span><span class="arrow">&rarr;</span><span class="pill">Working</span><span class="arrow">&rarr;</span><span class="pill">Idle</span></div>
+          <h3>Three states, automatic</h3>
+          <p>Thinking while the model reasons, Working while it runs tools, Idle when it waits for you &mdash; each with its own icon.</p>
+        </article>
+        <article class="card">
+          <div class="visual"><span class="pill">GPT-6.3 Astra</span><span class="pill">running git status</span></div>
+          <h3>Model, project and tool</h3>
+          <p>It shows the model and the real tool being run, straight from your session &mdash; never a fake "idle".</p>
+        </article>
+        <article class="card">
+          <div class="visual"><span class="pill">2.2M tokens</span><span class="pill">4% of 5h left</span></div>
+          <h3>Plan usage and tokens</h3>
+          <p>While idle, the card rotates through your plan limits, this chat's tokens, and how full the context is.</p>
+        </article>
       </div>
-      <div class="grid3">
-        <div class="card">
-          <div class="visual">
-            <img src="assets/openchamber-idle.png" alt="OpenChamber icon">
-            <img src="assets/opencode-idle.png" alt="OpenCode icon">
-          </div>
-          <h3>Which app you're on</h3>
-          <p>Using OpenChamber? You get the cube icon. Using OpenCode? You get the frame icon. It switches on its own the second you switch apps.</p>
-        </div>
-        <div class="card">
-          <div class="visual">
-            <span class="pill">Thinking…</span>
-            <span class="arrow">→</span>
-            <span class="pill">running git status</span>
-          </div>
-          <h3>What you're doing</h3>
-          <p>"Thinking", "running npm test", "editing app.tsx" — it reads the current tool straight from your session, so your status is never fake-idle.</p>
-        </div>
-        <div class="card">
-          <div class="visual">
-            <span class="pill">DeepSeek V4.1 Flash</span>
-            <span class="pill">2.2M tokens</span>
-          </div>
-          <h3>Model + tokens</h3>
-          <p>Your model, how long the turn has been running, and how many tokens you've burned — the fun numbers people actually look at.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="icons">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="k">Two apps, two looks</p>
-        <h2>It even changes the picture.</h2>
-        <p>Every state has its own image. The one that's working turns into a little animation.</p>
-      </div>
-      <div class="grid2">
-        <div class="card brandcard">
-          <div class="head"><img src="assets/openchamber-app-icon.png" alt=""><b>OpenChamber</b><span>cube</span></div>
+    <section class="band wrap">
+      <p class="kicker">Icons</p>
+      <h2>It even changes the picture.</h2>
+      <p class="sub">Each state has its own icon &mdash; the working one turns green and pulses.</p>
+      <div class="brands single">
+        <div class="brand">
+          <div class="brand-head"><img src="assets/chatgpt-idle.png" alt="" width="24" height="24"><b>ChatGPT</b><span>chatgpt-rpc</span></div>
           <div class="frames">
-            <div class="frame"><img src="assets/openchamber-idle.png" alt="OpenChamber idle"><small>Idle</small></div>
-            <div class="frame"><img src="assets/openchamber-thinking.gif" alt="OpenChamber thinking"><small>Thinking</small></div>
-            <div class="frame"><img src="assets/openchamber-working.gif" alt="OpenChamber working"><small>Working</small></div>
+            <figure><img src="assets/chatgpt-idle.png" alt="Idle icon: grey blossom on a dark tile" loading="lazy"><figcaption>Idle</figcaption></figure>
+            <figure><img src="assets/chatgpt-thinking.gif" alt="Thinking icon: white blossom with typing dots" loading="lazy"><figcaption>Thinking</figcaption></figure>
+            <figure><img src="assets/chatgpt-working.gif" alt="Working icon: green tile with a white blossom" loading="lazy"><figcaption>Working</figcaption></figure>
+            <figure><img src="assets/chatgpt-app-icon.png" alt="ChatGPT app icon" loading="lazy"><figcaption>Voice badge</figcaption></figure>
           </div>
-        </div>
-        <div class="card brandcard">
-          <div class="head"><img src="assets/opencode-app-icon.png" alt=""><b>OpenCode</b><span>frame</span></div>
-          <div class="frames">
-            <div class="frame"><img src="assets/opencode-idle.png" alt="OpenCode idle"><small>Idle</small></div>
-            <div class="frame"><img src="assets/opencode-thinking.gif" alt="OpenCode thinking"><small>Thinking</small></div>
-            <div class="frame"><img src="assets/opencode-working.gif" alt="OpenCode working"><small>Working</small></div>
-          </div>
+          <p class="tile-note">The voice badge is the small icon people see next to your name in a voice chat &mdash; chatgpt-rpc brings its own, so there's nothing to upload.</p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="setup">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="k">Setup</p>
-        <h2>Three steps. About two minutes.</h2>
-      </div>
-      <div class="steps">
-        <div class="step">
+    <section class="band wrap">
+      <p class="kicker">Setup</p>
+      <h2>Two steps. About a minute.</h2>
+      <ol class="steps">
+        <li class="step">
+          <span class="num">1</span>
           <div>
             <h3>Run one command</h3>
-            <p>It installs openchamber-rpc, starts it in the background, and sets it to start again when you turn on your PC. Already installed? Use <code>npm i -g openchamber-rpc</code> instead.</p>
-            <div class="copybox">
-              <code>npx -y openchamber-rpc setup</code>
-              <button class="copy" type="button" data-copy="npx -y openchamber-rpc setup">Copy</button>
-            </div>
+            <p>Installs chatgpt-rpc, starts it in the background, and sets it to start again when you turn on your PC.</p>
+            <div class="copybox"><code><span class="prompt">$</span> npx -y chatgpt-rpc setup</code><button class="copy" type="button">Copy</button></div>
           </div>
-        </div>
-        <div class="step">
+        </li>
+        <li class="step">
+          <span class="num">2</span>
           <div>
-            <h3>Make a Discord app for your icon</h3>
-            <p>Discord shows the little voice-chat badge from an app you own. Go to <a href="https://discord.com/developers/applications" rel="noopener" style="color:#fff">discord.com/developers/applications</a> → <b>New Application</b> → name it <b>OpenChamber</b> → upload the icon below in <b>General Information → App Icon</b> → copy the <b>Application ID</b>.</p>
-            <div class="dl-row">
-              <a class="dl" href="assets/openchamber-app-icon.png" download="openchamber-app-icon.png"><img src="assets/openchamber-app-icon.png" alt="">OpenChamber icon <span>512×512 PNG</span></a>
-              <a class="dl" href="assets/opencode-app-icon.png" download="opencode-app-icon.png"><img src="assets/opencode-app-icon.png" alt="">OpenCode icon <span>512×512 PNG</span></a>
-            </div>
+            <h3>Open ChatGPT or Codex</h3>
+            <p>Start a chat or a task. The card shows up by itself &mdash; setup also adds chatgpt-rpc's tools to Codex for you.</p>
           </div>
-        </div>
-        <div class="step">
-          <div>
-            <h3>Paste the ID. Done.</h3>
-            <p>Give openchamber-rpc your Application ID and restart it. Look at your Discord profile — it's already showing.</p>
-            <div class="copybox">
-              <code>openchamber-rpc client 1234567890123456789</code>
-              <button class="copy" type="button" data-copy="openchamber-rpc client 1234567890123456789">Copy</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+        </li>
+      </ol>
+    </section>
 
-  <section id="commands">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="k">Commands</p>
-        <h2>Everything else is one line.</h2>
-      </div>
+    <section class="band wrap">
+      <p class="kicker">Commands</p>
+      <h2>Everything else is one line.</h2>
       <div class="tablewrap">
         <table>
           <thead><tr><th>Command</th><th>What it does</th></tr></thead>
           <tbody>
-            <tr><td>openchamber-rpc status</td><td>Shows what your card says right now</td></tr>
-            <tr><td>openchamber-rpc preview</td><td>Prints the card without touching Discord</td></tr>
-            <tr><td>openchamber-rpc private on</td><td>Hides project names from your profile</td></tr>
-            <tr><td>openchamber-rpc client &lt;id&gt;</td><td>Sets your Discord Application ID</td></tr>
-            <tr><td>openchamber-rpc restart</td><td>Restarts the background app</td></tr>
-            <tr><td>openchamber-rpc doctor</td><td>Checks everything and tells you what's wrong</td></tr>
-            <tr><td>openchamber-rpc stop</td><td>Turns it off for now</td></tr>
-            <tr><td>openchamber-rpc uninstall</td><td>Removes autostart + the Discord MCP entry (add --purge to delete config)</td></tr>
+            <tr><td><code>chatgpt-rpc status</code></td><td>Show what your card says right now</td></tr>
+            <tr><td><code>chatgpt-rpc preview</code></td><td>Print the card without touching Discord</td></tr>
+            <tr><td><code>chatgpt-rpc private on</code></td><td>Hide project names from your profile</td></tr>
+            <tr><td><code>chatgpt-rpc restart</code></td><td>Restart after changing settings</td></tr>
+            <tr><td><code>chatgpt-rpc doctor</code></td><td>Check everything and explain problems</td></tr>
+            <tr><td><code>chatgpt-rpc mcp</code></td><td>Run the MCP server by hand (Codex starts it for you)</td></tr>
+            <tr><td><code>chatgpt-rpc uninstall</code></td><td>Remove autostart, the MCP entry and stop the daemon</td></tr>
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
+
+    <section class="band wrap">
+      <p class="kicker">How it works</p>
+      <h2>No hooks. It just reads your sessions.</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Reads your session files</h3>
+          <p>ChatGPT and Codex already write everything under <code>~/.codex/sessions</code>. chatgpt-rpc only reads them &mdash; no plugins, no setup inside the app.</p>
+        </article>
+        <article class="card">
+          <h3>Never invents a status</h3>
+          <p>Thinking comes from reasoning turns, Working from tool calls. When nothing has been written for 10 minutes, the card clears itself.</p>
+        </article>
+        <article class="card">
+          <h3>Also an MCP server</h3>
+          <p>Setup registers chatgpt-rpc with Codex as an MCP server, so ChatGPT can ask it about the current session, plan limits, recent threads and lifetime stats.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="band wrap">
+      <p class="kicker">FAQ</p>
+      <h2>Quick questions.</h2>
+      <div class="faq">
+        <details><summary>Do I need to make a Discord app?</summary><p>No. chatgpt-rpc ships with its own Discord application and icons, so the card and the voice badge work straight away.</p></details>
+        <details><summary>Will it clash with claude-rpc or openchamber-rpc?</summary><p>No &mdash; each app only shows while its own tool is busy, and they can all run at the same time.</p></details>
+        <details><summary>What do I need?</summary><p>Node 18+ and the Discord desktop app. The browser version of Discord can't show Rich Presence.</p></details>
+      </div>
+    </section>
+
+    <footer class="page-foot wrap">
+      <a class="srclink" href="https://github.com/Doozyed/chatgpt-rpc" target="_blank" rel="noopener">github.com/Doozyed/chatgpt-rpc &#8599;</a>
+      <a class="srclink" href="https://www.npmjs.com/package/chatgpt-rpc" target="_blank" rel="noopener">npm: chatgpt-rpc &#8599;</a>
+      <span>MIT &copy; 2026 Doozyed &middot; Not made or endorsed by OpenAI or Discord.</span>
+    </footer>
   </section>
 
-  <section id="how">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="k">How it works</p>
-        <h2>It just reads your session list. That's it.</h2>
-      </div>
-      <div class="grid2">
-        <div class="card">
-          <h3 style="margin-top:0">📡 Detection</h3>
-          <p>OpenChamber and OpenCode keep their sessions in one local database (<code>opencode.db</code>). openchamber-rpc opens it read-only, finds the newest session that is busy right now, and checks whether OpenChamber made it. Yes? Cube. No? Frame. Same daemon, both apps.</p>
+  <!-- ============ Claude ============ -->
+  <section class="page" data-page="claude" hidden>
+    <header class="hero wrap">
+      <span class="eyebrow"><i></i>Free &middot; open source &middot; Windows, macOS, Linux</span>
+      <h1>Show what you're building in <em>Claude Code</em>.</h1>
+      <p class="lead">A tiny app that puts your live Claude Code session on your Discord profile &mdash; project, model, tokens and how long you've been at it. It also turns the transcripts Claude Code already keeps into stats you can browse.</p>
+      <div class="copybox"><code><span class="prompt">$</span> npx claude-rpc@latest setup</code><button class="copy" type="button">Copy</button></div>
+      <p class="note">Needs Node 18+ and the Discord desktop app.</p>
+    </header>
+
+    <section class="band wrap preview" aria-label="Preview">
+      <p class="kicker">Live preview</p>
+      <h2>This is what your friends see.</h2>
+      <div class="dc" aria-hidden="true">
+        <div class="dc-head"><span class="dc-avatar">J</span><div><b>jules</b><span>Playing <strong>Claude Code</strong></span></div></div>
+        <div class="dc-body">
+          <img class="dc-art" src="assets/claude-working.gif" alt="" width="92" height="92">
+          <div class="dc-info">
+            <div class="dc-details">Working in my-app</div>
+            <div class="dc-state">Opus 5.6 &middot; 48.2k tokens</div>
+            <div class="dc-foot"><div class="dc-elapsed"><i></i>for 41m</div><img class="dc-badge" src="assets/claude-app-icon.png" alt="" width="22" height="22"></div>
+          </div>
         </div>
-        <div class="card">
-          <h3 style="margin-top:0">🎮 Discord</h3>
-          <p>The status is sent over Discord's local Rich Presence pipe — exactly like a game shows "Playing…". No login, no token, no bot. It only talks to the Discord app on your own computer.</p>
+      </div>
+    </section>
+
+    <section class="band wrap">
+      <p class="kicker">What it shows</p>
+      <h2>Three things. All automatic.</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="visual"><span class="pill">Working</span><span class="arrow">&rarr;</span><span class="pill">Thinking</span><span class="arrow">&rarr;</span><span class="pill">Waiting on you</span></div>
+          <h3>A card that follows Claude</h3>
+          <p>Each state has its own crab, and a "Just shipped" frame pops up after a git push or commit.</p>
+        </article>
+        <article class="card">
+          <div class="visual"><span class="pill">Opus 5.6</span><span class="pill">48.2k tokens</span></div>
+          <h3>Model, tokens and time</h3>
+          <p>The model, the token count and how long you've been working, read straight from your Claude Code session.</p>
+        </article>
+        <article class="card">
+          <div class="visual"><span class="pill">claude-rpc serve</span><span class="pill">claude-rpc wrapped</span></div>
+          <h3>Stats on your side</h3>
+          <p>A local dashboard, a daily recap, per-project time, plan usage and a year-in-review &mdash; all from the transcripts Claude Code already keeps.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="band wrap">
+      <p class="kicker">Icons</p>
+      <h2>It even changes the picture.</h2>
+      <p class="sub">A different pixel crab for every state.</p>
+      <div class="brands single">
+        <div class="brand">
+          <div class="brand-head"><img src="assets/claude-app-icon.png" alt="" width="24" height="24"><b>Claude Code</b><span>claude-rpc</span></div>
+          <div class="frames">
+            <figure><img src="assets/claude-idle.gif" alt="Idle icon: a sleeping coral crab with its eyes closed" loading="lazy"><figcaption>Idle</figcaption></figure>
+            <figure><img src="assets/claude-thinking.gif" alt="Thinking icon: the crab typing on a laptop" loading="lazy"><figcaption>Thinking</figcaption></figure>
+            <figure><img src="assets/claude-working.gif" alt="Working icon: the crab hammering a nail" loading="lazy"><figcaption>Working</figcaption></figure>
+            <figure><img src="assets/claude-app-icon.png" alt="Claude Code app icon: the crab in a hard hat" loading="lazy"><figcaption>Voice badge</figcaption></figure>
+          </div>
+          <p class="tile-note">The crabs are the icons on your Discord card. The voice badge is the small icon next to your name in a voice chat.</p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="faq">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="k">FAQ</p>
-        <h2>Questions people ask.</h2>
+    <section class="band wrap">
+      <p class="kicker">Setup</p>
+      <h2>Three steps. About two minutes.</h2>
+      <ol class="steps">
+        <li class="step">
+          <span class="num">1</span>
+          <div>
+            <h3>Run one command</h3>
+            <p>Installs claude-rpc, hooks it into Claude Code, and sets it to start again when you turn on your PC.</p>
+            <div class="copybox"><code><span class="prompt">$</span> npx claude-rpc@latest setup</code><button class="copy" type="button">Copy</button></div>
+          </div>
+        </li>
+        <li class="step">
+          <span class="num">2</span>
+          <div>
+            <h3>Open Claude Code</h3>
+            <p>The card shows up within a second or so and changes as Claude works.</p>
+          </div>
+        </li>
+        <li class="step">
+          <span class="num">3</span>
+          <div>
+            <h3>More ways to install</h3>
+            <p>No Node? Download the desktop app, use Homebrew, or install it inside Claude Code as a plugin &mdash; the exact commands are in the repo's README.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="band wrap">
+      <p class="kicker">Commands</p>
+      <h2>Everything else is one line.</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>claude-rpc status</code></td><td>The same stats in your terminal</td></tr>
+            <tr><td><code>claude-rpc serve</code></td><td>A dashboard in your browser that updates as you work</td></tr>
+            <tr><td><code>claude-rpc recap</code></td><td>What you did yesterday, ready for standup</td></tr>
+            <tr><td><code>claude-rpc projects</code></td><td>Every project by time spent</td></tr>
+            <tr><td><code>claude-rpc usage</code></td><td>How much of your plan's limits is gone</td></tr>
+            <tr><td><code>claude-rpc wrapped</code></td><td>Your year in review</td></tr>
+            <tr><td><code>claude-rpc settings</code></td><td>Change what the card says</td></tr>
+            <tr><td><code>claude-rpc private</code></td><td>Hide this folder from Discord</td></tr>
+            <tr><td><code>claude-rpc doctor --fix</code></td><td>Find and repair the usual problems</td></tr>
+            <tr><td><code>claude-rpc uninstall</code></td><td>Remove hooks and autostart, keep your stats</td></tr>
+          </tbody>
+        </table>
       </div>
-      <details open>
-        <summary>Does it read my code or my prompts?</summary>
-        <p>No. It only reads tiny session facts from the local database: which app, which project, which model, the name of the tool that's running, and token counts. Your code, messages and prompts never leave your computer — and nothing is sent anywhere except the status Discord displays.</p>
-      </details>
-      <details>
-        <summary>Do I have to choose OpenChamber or OpenCode?</summary>
-        <p>No. Install once. Whichever app you're using gets detected per session, and the card's name, icon and images switch automatically. You can even have both open at the same time — the busy one wins.</p>
-      </details>
-      <details>
-        <summary>What if I don't want my project name showing?</summary>
-        <p>Run <code>openchamber-rpc private on</code>. The project name gets replaced with "Private". Run it again with <code>off</code> to undo.</p>
-      </details>
-      <details>
-        <summary>Does it work without a Discord app?</summary>
-        <p>You need your own Application ID once — it's free and takes 30 seconds at <a href="https://discord.com/developers/applications" rel="noopener" style="color:#fff">discord.com/developers/applications</a>. The icon you upload there becomes the little badge next to your name in voice chat. Until you set one, the daemon just waits quietly.</p>
-      </details>
-      <details>
-        <summary>How do I update or remove it?</summary>
-        <p>Update: <code>npm i -g openchamber-rpc</code> and restart. Remove everything: <code>openchamber-rpc uninstall --purge</code>.</p>
-      </details>
-    </div>
+    </section>
+
+    <section class="band wrap">
+      <p class="kicker">How it works</p>
+      <h2>Hooks in, stats out.</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Hooks write a state file</h3>
+          <p>Claude Code runs a small script on each event, which writes a state file. A background process reads it and updates Discord.</p>
+        </article>
+        <article class="card">
+          <h3>Transcripts become numbers</h3>
+          <p>A scanner reads your transcripts for the lifetime numbers. Plain JSON on disk, no database and no npm dependencies.</p>
+        </article>
+        <article class="card">
+          <h3>Works with your repos</h3>
+          <p>In a GitHub repo the card gets a View on GitHub button. Run <code>claude-rpc private</code> in a folder to hide it.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="band wrap">
+      <p class="kicker">FAQ</p>
+      <h2>Quick questions.</h2>
+      <div class="faq">
+        <details><summary>Do I need to make a Discord app?</summary><p>No &mdash; the default config ships with a Discord application and the crab icons, so the card works out of the box.</p></details>
+        <details><summary>How is it different from the others here?</summary><p>Same idea, different app. claude-rpc is built for Claude Code: hooks, a stats dashboard, a year in review and a README stat card.</p></details>
+        <details><summary>Is this the original project?</summary><p>It's the open-source claude-rpc project (MIT, by rar-file), mirrored under Doozyed. The original site is <a href="https://claude-rpc.com" target="_blank" rel="noopener">claude-rpc.com</a>.</p></details>
+      </div>
+    </section>
+
+    <footer class="page-foot wrap">
+      <a class="srclink" href="https://github.com/Doozyed/claude-rpc" target="_blank" rel="noopener">github.com/Doozyed/claude-rpc &#8599;</a>
+      <a class="srclink" href="https://claude-rpc.com" target="_blank" rel="noopener">original: claude-rpc.com &#8599;</a>
+      <span>MIT &copy; rar-file &middot; mirrored by Doozyed &middot; Not made or endorsed by Anthropic or Discord.</span>
+    </footer>
   </section>
 
+  <!-- ============ OpenChamber / OpenCode ============ -->
+  <section class="page" data-page="openchamber">
+    <header class="hero wrap">
+      <span class="eyebrow"><i></i>Free &middot; open source &middot; Windows, macOS, Linux</span>
+      <h1>Show what you're building on <em>Discord</em>.</h1>
+      <p class="lead">A tiny app that puts a live status on your Discord profile while you code with AI in OpenChamber or OpenCode. One install &mdash; it figures out which one you're using by itself.</p>
+      <div class="copybox"><code><span class="prompt">$</span> npx -y openchamber-rpc setup</code><button class="copy" type="button">Copy</button></div>
+      <p class="note">Needs Node 22.5+ and the Discord desktop app.</p>
+    </header>
+
+    <section class="band wrap preview" aria-label="Preview">
+      <p class="kicker">Live preview</p>
+      <h2>This is what your friends see.</h2>
+      <div class="dc" aria-hidden="true">
+        <div class="dc-head"><span class="dc-avatar">J</span><div><b>jules</b><span>Playing <strong id="dcApp">OpenChamber</strong></span></div></div>
+        <div class="dc-body">
+          <img id="dcImg" class="dc-art" src="assets/openchamber-working.gif" alt="" width="92" height="92">
+          <div class="dc-info">
+            <div id="dcDetails" class="dc-details">Working in vexia-bot</div>
+            <div id="dcState" class="dc-state">DeepSeek V4.1 Flash &middot; running git status</div>
+            <div class="dc-foot"><div class="dc-elapsed"><i></i><span id="dcElapsed">for 2h 14m</span></div><img id="dcBadge" class="dc-badge" src="assets/openchamber-app-icon.png" alt="" width="22" height="22"></div>
+          </div>
+        </div>
+      </div>
+      <div class="switch" role="group" aria-label="Preview app">
+        <button type="button" data-client="openchamber" aria-pressed="true"><img src="assets/openchamber-idle.png" alt="" width="22" height="22">OpenChamber</button>
+        <button type="button" data-client="opencode" aria-pressed="false"><img src="assets/opencode-idle.png" alt="" width="22" height="22">OpenCode</button>
+      </div>
+    </section>
+
+    <section class="band wrap">
+      <p class="kicker">What it shows</p>
+      <h2>Three things. All automatic.</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="visual"><img src="assets/openchamber-idle.png" alt="" width="30" height="30"><img src="assets/opencode-idle.png" alt="" width="30" height="30"></div>
+          <h3>Which app you're on</h3>
+          <p>Using OpenChamber? You get the cube icon. Using OpenCode? You get the frame icon. It switches on its own the second you switch apps.</p>
+        </article>
+        <article class="card">
+          <div class="visual"><span class="pill">Thinking&hellip;</span><span class="arrow">&rarr;</span><span class="pill">running git status</span></div>
+          <h3>What you're doing</h3>
+          <p>"Thinking", "running npm test", "editing app.tsx" &mdash; it reads the current tool straight from your session, so your status is never fake-idle.</p>
+        </article>
+        <article class="card">
+          <div class="visual"><span class="pill">DeepSeek V4.1 Flash</span><span class="pill">2.2M tokens</span></div>
+          <h3>Model + tokens</h3>
+          <p>Your model, how long the turn has been running, and how many tokens you've burned &mdash; the fun numbers people actually look at.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="band wrap">
+      <p class="kicker">Icons</p>
+      <h2>Two apps, two looks.</h2>
+      <p class="sub">It even changes the picture &mdash; each state has its own image, and the working one turns into a little animation.</p>
+      <div class="brands">
+        <div class="brand">
+          <div class="brand-head"><img src="assets/openchamber-idle.png" alt="" width="24" height="24"><b>OpenChamber</b><span>openchamber-rpc</span></div>
+          <div class="frames">
+            <figure><img src="assets/openchamber-idle.png" alt="OpenChamber idle icon: white cube outline on a dark tile" loading="lazy"><figcaption>Idle</figcaption></figure>
+            <figure><img src="assets/openchamber-thinking.gif" alt="OpenChamber thinking icon: cube with typing dots" loading="lazy"><figcaption>Thinking</figcaption></figure>
+            <figure><img src="assets/openchamber-working.gif" alt="OpenChamber working icon: blue tile with a white cube" loading="lazy"><figcaption>Working</figcaption></figure>
+          </div>
+        </div>
+        <div class="brand">
+          <div class="brand-head"><img src="assets/opencode-idle.png" alt="" width="24" height="24"><b>OpenCode</b><span>openchamber-rpc</span></div>
+          <div class="frames">
+            <figure><img src="assets/opencode-idle.png" alt="OpenCode idle icon: white frame with a grey block on a dark tile" loading="lazy"><figcaption>Idle</figcaption></figure>
+            <figure><img src="assets/opencode-thinking.gif" alt="OpenCode thinking icon: frame with typing dots" loading="lazy"><figcaption>Thinking</figcaption></figure>
+            <figure><img src="assets/opencode-working.gif" alt="OpenCode working icon: orange tile with a white frame" loading="lazy"><figcaption>Working</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band wrap">
+      <p class="kicker">Setup</p>
+      <h2>Three steps. About two minutes.</h2>
+      <ol class="steps">
+        <li class="step">
+          <span class="num">1</span>
+          <div>
+            <h3>Run one command</h3>
+            <p>It installs openchamber-rpc, starts it in the background, and sets it to start again when you turn on your PC. Already installed? Use <code>npm i -g openchamber-rpc</code> instead.</p>
+            <div class="copybox"><code><span class="prompt">$</span> npx -y openchamber-rpc setup</code><button class="copy" type="button">Copy</button></div>
+          </div>
+        </li>
+        <li class="step">
+          <span class="num">2</span>
+          <div>
+            <h3>Make a Discord app for your icon</h3>
+            <p>Your voice-chat badge is the icon of a Discord app you own. Go to discord.com/developers/applications &rarr; New Application &rarr; name it OpenChamber &rarr; upload the icon below in General Information &rarr; copy the Application ID.</p>
+            <div class="dls">
+              <a class="dl" href="assets/openchamber-app-icon.png" download="openchamber-app-icon.png"><img src="assets/openchamber-app-icon.png" alt="" width="22" height="22">OpenChamber icon <small>PNG &middot; 1024&times;1024</small></a>
+              <a class="dl" href="assets/opencode-app-icon.png" download="opencode-app-icon.png"><img src="assets/opencode-app-icon.png" alt="" width="22" height="22">OpenCode icon <small>PNG &middot; 512&times;512</small></a>
+            </div>
+          </div>
+        </li>
+        <li class="step">
+          <span class="num">3</span>
+          <div>
+            <h3>Paste the ID. Done.</h3>
+            <p>Give openchamber-rpc your Application ID and restart it. Look at your Discord profile &mdash; it's already showing.</p>
+            <div class="copybox"><code><span class="prompt">$</span> openchamber-rpc client 1234567890123456789</code><button class="copy" type="button">Copy</button></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="band wrap">
+      <p class="kicker">Commands</p>
+      <h2>Everything else is one line.</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>openchamber-rpc status</code></td><td>Show what your card says right now</td></tr>
+            <tr><td><code>openchamber-rpc preview</code></td><td>Print the card without touching Discord</td></tr>
+            <tr><td><code>openchamber-rpc private on</code></td><td>Hide project names from your profile</td></tr>
+            <tr><td><code>openchamber-rpc client &lt;id&gt;</code></td><td>Set the Discord app for your voice badge</td></tr>
+            <tr><td><code>openchamber-rpc restart</code></td><td>Restart after changing settings</td></tr>
+            <tr><td><code>openchamber-rpc doctor</code></td><td>Check everything and explain problems</td></tr>
+            <tr><td><code>openchamber-rpc stop</code></td><td>Stop the background daemon</td></tr>
+            <tr><td><code>openchamber-rpc uninstall</code></td><td>Remove autostart, config and MCP entry (add <code>--purge</code> for everything)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="band wrap">
+      <p class="kicker">How it works</p>
+      <h2>One install, two apps.</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>It reads OpenCode's database</h3>
+          <p>It watches the local OpenCode database (<code>opencode.db</code>) on your computer. Nothing leaves your PC.</p>
+        </article>
+        <article class="card">
+          <h3>It knows which app you're in</h3>
+          <p>OpenChamber and OpenCode store sessions in the same place &mdash; openchamber-rpc tells them apart and switches name and icons on its own.</p>
+        </article>
+        <article class="card">
+          <h3>Busy means busy</h3>
+          <p>It only shows Working while a turn is actually running. Ten quiet minutes and the card clears itself.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="band wrap">
+      <p class="kicker">FAQ</p>
+      <h2>Quick questions.</h2>
+      <div class="faq">
+        <details><summary>Do I need a Discord app?</summary><p>Only for the little icon next to your name in a voice chat. The status card itself works out of the box with the built-in icons.</p></details>
+        <details><summary>Which OpenCode does it work with?</summary><p>The open-source OpenCode and its desktop fork OpenChamber &mdash; both store sessions in the same local database.</p></details>
+        <details><summary>Will it clash with claude-rpc or chatgpt-rpc?</summary><p>No &mdash; each one only shows while its own app is busy, and they can all run at the same time.</p></details>
+      </div>
+    </section>
+
+    <footer class="page-foot wrap">
+      <a class="srclink" href="https://github.com/Doozyed/openchamber-rpc" target="_blank" rel="noopener">github.com/Doozyed/openchamber-rpc &#8599;</a>
+      <a class="srclink" href="https://www.npmjs.com/package/openchamber-rpc" target="_blank" rel="noopener">npm: openchamber-rpc &#8599;</a>
+      <span>MIT &copy; 2026 Doozyed &middot; based on claude-rpc &middot; Not made or endorsed by OpenChamber, OpenCode or Discord.</span>
+    </footer>
+  </section>
 </main>
 
-<footer>
-  <div class="wrap foot">
-    <span>MIT © <span id="yr">2026</span> Doozyed · based on <a href="https://github.com/rar-file/claude-rpc" rel="noopener">claude-rpc</a></span>
-    <nav>
-      <a href="https://github.com/Doozyed/openchamber-rpc" rel="noopener">GitHub</a>
-      <a href="https://www.npmjs.com/package/openchamber-rpc" rel="noopener">npm</a>
-      <a href="https://github.com/Doozyed/openchamber-rpc/blob/main/LICENSE" rel="noopener">License</a>
-    </nav>
-  </div>
-</footer>
-
 <script>
-  const CLIENTS = {
-    openchamber: {
-      app: 'OpenChamber',
-      details: 'Working in vexia-bot',
-      state: 'DeepSeek V4.1 Flash · running git status',
-      img: 'assets/openchamber-working.gif',
-      badge: 'assets/openchamber-app-icon.png'
-    },
-    opencode: {
-      app: 'OpenCode',
-      details: 'Thinking in notes',
-      state: 'GPT-6.3 Astra · high effort',
-      img: 'assets/opencode-thinking.gif',
-      badge: 'assets/opencode-app-icon.png'
-    }
+(function () {
+  var META = {
+    chatgpt: { title: 'chatgpt-rpc — live ChatGPT status on Discord', theme: '#10a37f' },
+    claude: { title: 'claude-rpc — live Claude Code status on Discord', theme: '#d97757' },
+    openchamber: { title: 'openchamber-rpc — live OpenChamber & OpenCode status on Discord', theme: '#3b82f6' }
   };
-  const $ = (s, r = document) => r.querySelector(s);
+  var AREAS = Object.keys(META);
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var navs = Array.prototype.slice.call(document.querySelectorAll('.nav-item'));
+  var metaTheme = document.querySelector('meta[name="theme-color"]');
 
-  document.querySelectorAll('.sw').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const c = CLIENTS[btn.dataset.client];
-      if (!c) return;
-      document.querySelectorAll('.sw').forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle('is-on', on);
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      $('#dcApp').textContent = c.app;
-      $('#dcDetails').textContent = c.details;
-      $('#dcState').textContent = c.state;
-      $('#dcImg').src = c.img;
-      $('#dcBadge').src = c.badge;
+  function show(area) {
+    if (AREAS.indexOf(area) < 0) area = 'openchamber';
+    document.documentElement.setAttribute('data-area', area);
+    document.title = META[area].title;
+    if (metaTheme) metaTheme.setAttribute('content', META[area].theme);
+    pages.forEach(function (p) { p.hidden = p.getAttribute('data-page') !== area; });
+    navs.forEach(function (n) {
+      if (n.getAttribute('data-go') === area) n.setAttribute('aria-current', 'page');
+      else n.removeAttribute('aria-current');
+    });
+  }
+
+  navs.forEach(function (n) {
+    n.addEventListener('click', function () {
+      var area = n.getAttribute('data-go');
+      if (location.hash.slice(1) === area) { show(area); window.scrollTo({ top: 0 }); }
+      else location.hash = area;
     });
   });
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); window.scrollTo({ top: 0 }); });
+  show(location.hash.slice(1) || 'openchamber');
 
-  document.querySelectorAll('button.copy').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const text = btn.dataset.copy || '';
-      let ok = false;
-      try { await navigator.clipboard.writeText(text); ok = true; }
-      catch {
-        const t = document.createElement('textarea');
-        t.value = text; t.style.cssText = 'position:fixed;opacity:0';
-        document.body.appendChild(t); t.select();
-        try { ok = document.execCommand('copy'); } catch {}
-        t.remove();
+  // copy buttons
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = btn.closest('.copybox').querySelector('code');
+      var text = code.textContent.replace(/^\$\s*/, '').trim();
+      function done(ok) {
+        var old = btn.textContent;
+        btn.textContent = ok ? 'Copied' : 'Press Ctrl+C';
+        if (ok) btn.classList.add('done');
+        setTimeout(function () { btn.textContent = old; btn.classList.remove('done'); }, 1600);
       }
-      const old = btn.textContent;
-      btn.textContent = ok ? 'Copied' : 'Select it';
-      btn.classList.toggle('done', ok);
-      setTimeout(() => { btn.textContent = old; btn.classList.remove('done'); }, 1600);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else done(false);
     });
   });
 
-  $('#yr').textContent = new Date().getFullYear();
+  // openchamber preview toggle
+  var CLIENTS = {
+    openchamber: { app: 'OpenChamber', details: 'Working in vexia-bot', state: 'DeepSeek V4.1 Flash · running git status', elapsed: 'for 2h 14m', img: 'assets/openchamber-working.gif', badge: 'assets/openchamber-app-icon.png' },
+    opencode: { app: 'OpenCode', details: 'Thinking in notes', state: 'GPT-6.3 Astra · high effort', elapsed: 'for 1h 03m', img: 'assets/opencode-thinking.gif', badge: 'assets/opencode-app-icon.png' }
+  };
+  var swBtns = Array.prototype.slice.call(document.querySelectorAll('.switch button'));
+  swBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var c = CLIENTS[b.getAttribute('data-client')];
+      if (!c) return;
+      swBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      document.getElementById('dcApp').textContent = c.app;
+      document.getElementById('dcDetails').textContent = c.details;
+      document.getElementById('dcState').textContent = c.state;
+      document.getElementById('dcElapsed').textContent = c.elapsed;
+      document.getElementById('dcImg').src = c.img;
+      document.getElementById('dcBadge').src = c.badge;
+    });
+  });
+})();
 </script>
 </body>
 </html>
