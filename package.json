@@ -1,0 +1,37 @@
+{
+  "name": "openchamber-rpc",
+  "version": "0.1.0",
+  "description": "Discord Rich Presence for OpenChamber and OpenCode — one card that follows whichever client you are using, with live model, project, tool and token stats, and dedicated icons for both.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "openchamber-rpc": "bin/openchamber-rpc.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "assets",
+    "config.example.json",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node src/daemon.js",
+    "setup": "node src/cli.js setup",
+    "status": "node src/cli.js status",
+    "icons": "node scripts/make-icons.mjs",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "keywords": [
+    "openchamber",
+    "opencode",
+    "discord",
+    "discord-rpc",
+    "rich-presence",
+    "presence",
+    "discord-status"
+  ]
+}

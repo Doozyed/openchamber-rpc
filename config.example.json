@@ -1,0 +1,26 @@
+{
+  "clientId": "",
+  "appName": "auto",
+  "private": false,
+  "showElapsed": true,
+  "pollMs": 2000,
+  "staleMin": 10,
+  "minWriteGapMs": 4000,
+  "maxWritesPerWindow": 4,
+  "writeWindowMs": 20000,
+  "keepaliveSec": 60,
+  "rotationMs": 12000,
+  "buttons": [],
+  "images": {
+    "openchamber": {
+      "idle": "https://raw.githubusercontent.com/Doozyed/openchamber-rpc/main/assets/openchamber-idle.png",
+      "thinking": "https://raw.githubusercontent.com/Doozyed/openchamber-rpc/main/assets/openchamber-thinking.gif",
+      "working": "https://raw.githubusercontent.com/Doozyed/openchamber-rpc/main/assets/openchamber-working.gif"
+    },
+    "opencode": {
+      "idle": "https://raw.githubusercontent.com/Doozyed/openchamber-rpc/main/assets/opencode-idle.png",
+      "thinking": "https://raw.githubusercontent.com/Doozyed/openchamber-rpc/main/assets/opencode-thinking.gif",
+      "working": "https://raw.githubusercontent.com/Doozyed/openchamber-rpc/main/assets/opencode-working.gif"
+    }
+  }
+}
