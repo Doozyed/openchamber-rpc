@@ -84,6 +84,8 @@
   .frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: min(100%, 520px); margin: 0 auto; }
   .frames figure { margin: 0; }
   .frames img { display: block; width: 100%; aspect-ratio: 1; border-radius: 22%; object-fit: cover; background: #0c0c0c; }
+  /* the app icon is full-bleed while the state tiles carry an 8/256 transparent margin: match their size */
+  .frames img.badge-tile { transform: scale(.9375); }
   .frames figcaption { margin-top: 8px; text-align: center; font-size: 12.5px; color: var(--muted); }
   .brands { display: grid; gap: 14px; width: min(100%, 540px); margin: 0 auto; }
   .brand { padding: 16px 16px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; }
@@ -167,8 +169,8 @@
         <div class="dc-body">
           <img class="dc-art" src="assets/chatgpt-working.gif" alt="" width="96" height="96">
           <div class="dc-info">
-            <div class="dc-details">Working in my-app</div>
-            <div class="dc-state">GPT-6.3 Astra &middot; running git status</div>
+            <div class="dc-details">Working in my-website</div>
+            <div class="dc-state">running git status</div>
             <div class="dc-elapsed"><i></i>for 12m</div>
           </div>
         </div>
@@ -182,7 +184,7 @@
         <figure><img src="assets/chatgpt-idle.gif" alt="Idle icon: grey blossom dozing on a dark tile with floating z's" loading="lazy"><figcaption>Idle</figcaption></figure>
         <figure><img src="assets/chatgpt-thinking.gif" alt="Thinking icon: white blossom with typing dots" loading="lazy"><figcaption>Thinking</figcaption></figure>
         <figure><img src="assets/chatgpt-working.gif" alt="Working icon: green tile with a white blossom" loading="lazy"><figcaption>Working</figcaption></figure>
-        <figure><img src="assets/chatgpt-app-icon.png" alt="ChatGPT app icon" loading="lazy"><figcaption>Voice badge</figcaption></figure>
+        <figure><img class="badge-tile" src="assets/chatgpt-app-icon.png" alt="ChatGPT app icon" loading="lazy"><figcaption>Voice badge</figcaption></figure>
       </div>
     </section>
 
@@ -229,8 +231,8 @@
         <div class="dc-body">
           <img class="dc-art" src="assets/claude-working.gif" alt="" width="96" height="96">
           <div class="dc-info">
-            <div class="dc-details">Working in my-app</div>
-            <div class="dc-state">Opus 5.6 &middot; 48.2k tokens</div>
+            <div class="dc-details">Working in my-website</div>
+            <div class="dc-state">running tests</div>
             <div class="dc-elapsed"><i></i>for 41m</div>
           </div>
         </div>
@@ -292,8 +294,8 @@
         <div class="dc-body">
           <img id="dcImg" class="dc-art" src="assets/openchamber-working.gif" alt="" width="96" height="96">
           <div class="dc-info">
-            <div id="dcDetails" class="dc-details">Working in vexia-bot</div>
-            <div id="dcState" class="dc-state">DeepSeek V4.1 Flash &middot; running git status</div>
+            <div id="dcDetails" class="dc-details">Working in my-website</div>
+            <div id="dcState" class="dc-state">running git status</div>
             <div class="dc-elapsed"><i></i><span id="dcElapsed">for 2h 14m</span></div>
           </div>
         </div>
@@ -424,8 +426,8 @@
 
   // openchamber preview toggle
   var CLIENTS = {
-    openchamber: { app: 'OpenChamber', details: 'Working in vexia-bot', state: 'DeepSeek V4.1 Flash · running git status', elapsed: 'for 2h 14m', img: 'assets/openchamber-working.gif', badge: 'assets/openchamber-app-icon.png' },
-    opencode: { app: 'OpenCode', details: 'Thinking in notes', state: 'GPT-6.3 Astra · high effort', elapsed: 'for 1h 03m', img: 'assets/opencode-thinking.gif', badge: 'assets/opencode-app-icon.png' }
+    openchamber: { app: 'OpenChamber', details: 'Working in my-website', state: 'running git status', elapsed: 'for 2h 14m', img: 'assets/openchamber-working.gif', badge: 'assets/openchamber-app-icon.png' },
+    opencode: { app: 'OpenCode', details: 'Thinking about my-website', state: 'high effort', elapsed: 'for 1h 03m', img: 'assets/opencode-thinking.gif', badge: 'assets/opencode-app-icon.png' }
   };
   var sw = Array.prototype.slice.call(document.querySelectorAll('.switch button'));
   sw.forEach(function (b) {

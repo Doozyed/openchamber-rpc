@@ -299,8 +299,9 @@ for (const [prefix, spec] of Object.entries(BRANDS)) emitBrand(prefix, spec);
 // application (the clientId in config.json), not from the card's images.* URLs.
 const APP_SIZE = 512;
 const APP_ICONS = {
-  // the official OpenChamber icon: black square + cube
-  openchamber: `<svg xmlns="http://www.w3.org/2000/svg" width="${APP_SIZE}" height="${APP_SIZE}" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#000000"/>${chamberMark('dark')}</svg>`,
+  // the official OpenChamber icon: black square + cube. The cube is scaled to 80%
+  // so it stays inside Discord's circular crop and the site's rounded tiles.
+  openchamber: `<svg xmlns="http://www.w3.org/2000/svg" width="${APP_SIZE}" height="${APP_SIZE}" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#000000"/><g transform="translate(512 512) scale(0.8) translate(-512 -512)">${chamberMark('dark')}</g></svg>`,
   // the official OpenCode favicon: #131010 square + white frame + grey block
   opencode: `<svg xmlns="http://www.w3.org/2000/svg" width="${APP_SIZE}" height="${APP_SIZE}" viewBox="0 0 512 512"><rect width="512" height="512" fill="#131010"/>${codeMark('dark')}</svg>`,
 };
