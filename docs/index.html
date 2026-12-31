@@ -84,8 +84,6 @@
   .frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: min(100%, 520px); margin: 0 auto; }
   .frames figure { margin: 0; }
   .frames img { display: block; width: 100%; aspect-ratio: 1; border-radius: 22%; object-fit: cover; background: #0c0c0c; }
-  /* the app icon is full-bleed while the state tiles carry an 8/256 transparent margin: match their size */
-  .frames img.badge-tile { transform: scale(.9375); }
   .frames figcaption { margin-top: 8px; text-align: center; font-size: 12.5px; color: var(--muted); }
   .brands { display: grid; gap: 14px; width: min(100%, 540px); margin: 0 auto; }
   .brand { padding: 16px 16px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; }
@@ -184,7 +182,7 @@
         <figure><img src="assets/chatgpt-idle.gif" alt="Idle icon: grey blossom dozing on a dark tile with floating z's" loading="lazy"><figcaption>Idle</figcaption></figure>
         <figure><img src="assets/chatgpt-thinking.gif" alt="Thinking icon: white blossom with typing dots" loading="lazy"><figcaption>Thinking</figcaption></figure>
         <figure><img src="assets/chatgpt-working.gif" alt="Working icon: green tile with a white blossom" loading="lazy"><figcaption>Working</figcaption></figure>
-        <figure><img class="badge-tile" src="assets/chatgpt-app-icon.png" alt="ChatGPT app icon" loading="lazy"><figcaption>Voice badge</figcaption></figure>
+        <figure><img src="assets/chatgpt-app-icon.png" alt="ChatGPT app icon" loading="lazy"><figcaption>Voice badge</figcaption></figure>
       </div>
     </section>
 

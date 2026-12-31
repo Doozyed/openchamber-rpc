@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const assets = join(here, '..', 'assets');
 
 const SIZE = 256;
-const TILE = { x: 8, y: 8, w: 240, h: 240, rx: 56 };
+const TILE = { x: 0, y: 0, w: 256, h: 256, rx: 0 }; // full-bleed: Discord and the site round the corners
 const THINK_FRAMES = 6;
 const WORK_FRAMES = 12;
 
