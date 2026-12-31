@@ -60,6 +60,7 @@ Nothing is sent to any server of ours â€” the daemon reads the local databa
 ## Requirements
 
 - **Node.js 22.5 or newer** (uses the built-in `node:sqlite`; no native modules to compile)
+- **Windows, macOS or Linux** — autostart is the registry `Run` key on Windows, a LaunchAgent on macOS and a systemd user unit on Linux (`systemctl --user`). Windows and Linux (Node 24, Debian container) were exercised end-to-end; the macOS LaunchAgent is implemented but untested.
 - **Discord desktop app running** on the same machine (RPC does not work through the web client or on phones)
 - **OpenChamber** and/or **OpenCode** installed, with at least one session in the last `staleMin` minutes when you want the card to show
 - A Discord **Application ID** of your own (free, takes a minute â€” see below)
