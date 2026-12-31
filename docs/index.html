@@ -11,23 +11,23 @@
 <style>
   * { box-sizing: border-box; }
   :root {
-    --bg: #000; --panel: #0b0b0e; --text: #f4f4f5; --muted: #a1a1aa; --dim: #6e6e79;
+    --bg: #000; --panel: #0c0c10; --text: #f4f4f5; --muted: #a1a1aa; --dim: #6e6e79;
     --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.14);
-    --accent: #3b82f6; --accent-2: #60a5fa; --accent-soft: rgba(59,130,246,.14); --accent-line: rgba(59,130,246,.45); --glow: rgba(59,130,246,.2);
+    --accent: #3b82f6; --accent-2: #60a5fa; --accent-soft: rgba(59,130,246,.14); --accent-line: rgba(59,130,246,.45); --glow: rgba(59,130,246,.18);
     --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   }
-  html[data-area="chatgpt"] { --accent: #10a37f; --accent-2: #34d399; --accent-soft: rgba(16,163,127,.15); --accent-line: rgba(16,163,127,.5); --glow: rgba(16,163,127,.2); }
-  html[data-area="claude"] { --accent: #d97757; --accent-2: #f2a381; --accent-soft: rgba(217,119,87,.16); --accent-line: rgba(217,119,87,.5); --glow: rgba(217,119,87,.2); }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  html[data-area="chatgpt"] { --accent: #10a37f; --accent-2: #34d399; --accent-soft: rgba(16,163,127,.15); --accent-line: rgba(16,163,127,.5); --glow: rgba(16,163,127,.18); }
+  html[data-area="claude"] { --accent: #d97757; --accent-2: #f2a381; --accent-soft: rgba(217,119,87,.16); --accent-line: rgba(217,119,87,.5); --glow: rgba(217,119,87,.18); }
+  html { -webkit-text-size-adjust: 100%; }
   body { position: relative; margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
   a { color: var(--accent-2); text-decoration: none; }
   a:hover { text-decoration: underline; }
   img { max-width: 100%; }
   button { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; border-radius: 8px; }
-  .glow { position: absolute; inset: 0 0 auto 0; height: 620px; pointer-events: none; background: radial-gradient(46% 100% at 50% 0%, var(--glow), transparent 70%); }
-  .wrap { position: relative; width: min(100% - 40px, 920px); margin-inline: auto; }
+  .glow { position: absolute; inset: 0 0 auto 0; height: 560px; pointer-events: none; background: radial-gradient(42% 100% at 50% 0%, var(--glow), transparent 70%); }
+  .wrap { position: relative; width: min(100% - 40px, 880px); margin-inline: auto; }
 
   /* top tabs */
   .top { position: sticky; top: 0; z-index: 10; display: flex; justify-content: center; padding: 16px 16px 10px; background: linear-gradient(#000 74%, rgba(0,0,0,0)); }
@@ -42,13 +42,13 @@
   .page[hidden] { display: none; }
   @keyframes pagein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .page:not([hidden]) { animation: pagein .28s ease both; }
-  .hero { padding: 60px 0 20px; text-align: center; }
-  h1 { margin: 0 auto 16px; max-width: 16ch; font-size: clamp(2.2rem, 5.6vw, 4rem); line-height: 1.03; letter-spacing: -.035em; font-weight: 800; text-wrap: balance; }
+  .hero { padding: 56px 0 16px; text-align: center; }
+  h1 { margin: 0 auto 16px; max-width: 16ch; font-size: clamp(2.1rem, 5.4vw, 3.6rem); line-height: 1.04; letter-spacing: -.035em; font-weight: 800; text-wrap: balance; }
   h1 em { font-style: normal; color: var(--accent-2); }
-  .lead { margin: 0 auto; max-width: 58ch; color: var(--muted); font-size: clamp(1rem, 1.3vw, 1.12rem); text-wrap: pretty; }
-  .block { padding: 44px 0; }
-  h2 { margin: 0 0 20px; text-align: center; font-size: clamp(1.45rem, 2.6vw, 2.05rem); line-height: 1.15; letter-spacing: -.022em; font-weight: 750; text-wrap: balance; }
-  .sub { margin: -8px auto 24px; max-width: 60ch; text-align: center; color: var(--muted); font-size: 15px; text-wrap: pretty; }
+  .lead { margin: 0 auto; max-width: 56ch; color: var(--muted); font-size: clamp(1rem, 1.3vw, 1.1rem); text-wrap: pretty; }
+  .block { padding: 38px 0; }
+  h2 { margin: 0 0 18px; text-align: center; font-size: clamp(1.4rem, 2.5vw, 1.9rem); line-height: 1.15; letter-spacing: -.022em; font-weight: 750; text-wrap: balance; }
+  .sub { margin: -6px auto 22px; max-width: 56ch; text-align: center; color: var(--muted); font-size: 15px; text-wrap: pretty; }
   .note { margin: 14px 0 0; font-size: 13px; color: var(--dim); }
 
   /* command box */
@@ -62,13 +62,14 @@
   /* Discord preview card */
   .dc { width: min(100%, 460px); margin: 0 auto; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 30px 80px -40px var(--accent); }
   .dc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; text-align: left; }
-  .dc-avatar { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 16px; }
+  .dc-avatar { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #5865f2; color: #fff; }
+  .dc-avatar svg { display: block; width: 24px; height: 24px; fill: currentColor; }
   .dc-head b { display: block; font-size: 15px; line-height: 1.25; }
   .dc-head div > span { display: block; font-size: 12.5px; color: var(--muted); }
   .dc-head strong { color: var(--text); font-weight: 600; }
-  .dc-badge { display: inline-block; width: 18px; height: 18px; margin-left: 2px; border-radius: 5px; vertical-align: -4px; }
+  .dc-badge { display: inline-block; width: 18px; height: 18px; margin-left: 2px; border-radius: 5px; object-fit: cover; vertical-align: -4px; }
   .dc-body { display: flex; align-items: center; gap: 14px; padding: 12px; background: #131318; border-radius: 14px; text-align: left; }
-  .dc-art { display: block; flex: none; width: 96px; height: 96px; border-radius: 14px; background: #000; }
+  .dc-art { display: block; flex: none; width: 96px; height: 96px; border-radius: 14px; background: #000; object-fit: cover; }
   .dc-info { min-width: 0; }
   .dc-details { font-weight: 700; font-size: 15.5px; line-height: 1.3; }
   .dc-state { margin-top: 2px; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
@@ -76,44 +77,33 @@
   .dc-elapsed i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
   .switch { display: flex; gap: 4px; width: fit-content; margin: 16px auto 0; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 13px; }
   .switch button { display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 600; font-size: 13.5px; cursor: pointer; }
-  .switch button img { display: block; width: 20px; height: 20px; border-radius: 6px; }
+  .switch button img { display: block; width: 20px; height: 20px; border-radius: 6px; object-fit: cover; }
   .switch button[aria-pressed="true"] { color: var(--text); background: var(--accent-soft); border-color: var(--accent-line); }
-
-  /* three things */
-  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .card { padding: 20px 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; text-align: center; }
-  .visual { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-height: 34px; margin-bottom: 12px; }
-  .visual img { display: block; width: 30px; height: 30px; border-radius: 8px; }
-  .pill { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.05); font-size: 12.5px; line-height: 1.4; white-space: nowrap; }
-  .arrow { color: var(--dim); font-size: 13px; }
-  .card h3 { margin: 0 0 5px; font-size: 15.5px; letter-spacing: -.01em; }
-  .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; text-wrap: pretty; }
 
   /* icon tiles */
   .frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: min(100%, 520px); margin: 0 auto; }
   .frames figure { margin: 0; }
-  .frames img { display: block; width: 100%; aspect-ratio: 1; border-radius: 22%; }
+  .frames img { display: block; width: 100%; aspect-ratio: 1; border-radius: 22%; object-fit: cover; background: #0c0c0c; }
   .frames figcaption { margin-top: 8px; text-align: center; font-size: 12.5px; color: var(--muted); }
-  .brands { display: grid; gap: 14px; width: min(100%, 560px); margin: 0 auto; }
+  .brands { display: grid; gap: 14px; width: min(100%, 540px); margin: 0 auto; }
   .brand { padding: 16px 16px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; }
-  .brand-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 14.5px; }
-  .brand-head img { display: block; width: 22px; height: 22px; border-radius: 6px; }
+  .brand-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 14.5px; text-align: left; }
+  .brand-head img { display: block; width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
   .brand-head span { margin-left: auto; color: var(--dim); font-size: 12px; }
   .brand .frames { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
 
   /* setup steps */
-  .steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: min(100%, 660px); margin: 0 auto; padding: 0; list-style: none; }
+  .steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: min(100%, 640px); margin: 0 auto; padding: 0; list-style: none; }
   .step { display: flex; gap: 14px; padding: 18px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; text-align: left; }
   .num { display: grid; place-items: center; flex: none; width: 26px; height: 26px; margin-top: 1px; border: 1px solid var(--accent-line); border-radius: 50%; background: var(--accent-soft); color: var(--accent-2); font-weight: 700; font-size: 13px; }
   .step > div { flex: 1; min-width: 0; }
   .step h3 { margin: 0 0 3px; font-size: 15.5px; letter-spacing: -.01em; }
   .step p { margin: 0; color: var(--muted); font-size: 14.5px; text-wrap: pretty; }
-  .step p code { font-family: var(--mono); font-size: 13.5px; color: var(--text); }
   .step .copybox { display: flex; width: fit-content; margin: 12px 0 0; }
   .dls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .dl { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; background: #0e0e12; border: 1px solid var(--line-2); border-radius: 12px; color: var(--text); font-weight: 600; font-size: 13.5px; }
   .dl:hover { text-decoration: none; border-color: var(--accent-line); }
-  .dl img { display: block; width: 22px; height: 22px; border-radius: 6px; }
+  .dl img { display: block; width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
   .dl small { color: var(--dim); font-weight: 500; }
 
   /* footer */
@@ -124,15 +114,13 @@
   .foot p { margin: 0; }
 
   @media (max-width: 760px) {
-    .cards { grid-template-columns: 1fr; }
-    .card { padding: 18px 16px; }
-    .hero { padding: 38px 0 14px; }
-    .block { padding: 32px 0; }
+    .hero { padding: 36px 0 12px; }
+    .block { padding: 28px 0; }
     .top { padding: 12px 10px 6px; }
   }
   @media (max-width: 520px) {
-    .wrap { width: min(100% - 28px, 920px); }
-    h2 { margin-bottom: 16px; }
+    .wrap { width: min(100% - 28px, 880px); }
+    h2 { margin-bottom: 14px; }
     .copybox { gap: 8px; padding: 5px 5px 5px 12px; }
     .copybox code { font-size: 13px; white-space: normal; overflow-wrap: anywhere; }
     .hero .copybox { display: flex; width: 100%; max-width: 400px; margin-inline: auto; }
@@ -144,10 +132,8 @@
     .dc-art { width: 84px; height: 84px; }
     .tab { gap: 6px; padding: 7px 11px 7px 7px; font-size: 13.5px; }
     .tab img { width: 22px; height: 22px; }
-    .pill { padding: 3px 9px; font-size: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
     .page:not([hidden]) { animation: none; }
     * { transition: none !important; }
   }
@@ -177,7 +163,7 @@
     <section class="block wrap">
       <h2>This is what your friends see.</h2>
       <div class="dc">
-        <div class="dc-head"><span class="dc-avatar">J</span><div><b>jules <img class="dc-badge" src="assets/chatgpt-app-icon.png" alt="" width="18" height="18"></b><span>Playing <strong>ChatGPT</strong></span></div></div>
+        <div class="dc-head"><span class="dc-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></span><div><b>discord <img class="dc-badge" src="assets/chatgpt-app-icon.png" alt="" width="18" height="18"></b><span>Playing <strong>ChatGPT</strong></span></div></div>
         <div class="dc-body">
           <img class="dc-art" src="assets/chatgpt-working.gif" alt="" width="96" height="96">
           <div class="dc-info">
@@ -190,29 +176,8 @@
     </section>
 
     <section class="block wrap">
-      <h2>Three things, all automatic.</h2>
-      <div class="cards">
-        <article class="card">
-          <div class="visual"><span class="pill">Thinking&hellip;</span><span class="arrow">&rarr;</span><span class="pill">Working</span><span class="arrow">&rarr;</span><span class="pill">Idle</span></div>
-          <h3>Three states, automatic</h3>
-          <p>It flips by itself as the model reasons, runs tools or waits for you &mdash; each state has its own icon.</p>
-        </article>
-        <article class="card">
-          <div class="visual"><span class="pill">GPT-6.3 Astra</span><span class="pill">running git status</span></div>
-          <h3>Model, project and tool</h3>
-          <p>It shows the model and the real tool being run, straight from your session.</p>
-        </article>
-        <article class="card">
-          <div class="visual"><span class="pill">2.2M tokens</span><span class="pill">4% of 5h left</span></div>
-          <h3>Plan usage and tokens</h3>
-          <p>While idle the card rotates through your plan limits and this chat's tokens.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="block wrap">
-      <h2>It even changes the picture.</h2>
-      <p class="sub">Each state has its own animated tile &mdash; idle dozes off with little z's, thinking types, and working turns green. The voice badge comes with it, nothing to upload.</p>
+      <h2>Every state has its own icon.</h2>
+      <p class="sub">Idle dozes off with little z&rsquo;s, thinking shows the dots and working turns green &mdash; the voice badge comes with it, nothing to upload.</p>
       <div class="frames">
         <figure><img src="assets/chatgpt-idle.gif" alt="Idle icon: grey blossom dozing on a dark tile with floating z's" loading="lazy"><figcaption>Idle</figcaption></figure>
         <figure><img src="assets/chatgpt-thinking.gif" alt="Thinking icon: white blossom with typing dots" loading="lazy"><figcaption>Thinking</figcaption></figure>
@@ -260,7 +225,7 @@
     <section class="block wrap">
       <h2>This is what your friends see.</h2>
       <div class="dc">
-        <div class="dc-head"><span class="dc-avatar">J</span><div><b>jules <img class="dc-badge" src="assets/claude-app-icon.png" alt="" width="18" height="18"></b><span>Playing <strong>Claude Code</strong></span></div></div>
+        <div class="dc-head"><span class="dc-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></span><div><b>discord <img class="dc-badge" src="assets/claude-app-icon.png" alt="" width="18" height="18"></b><span>Playing <strong>Claude Code</strong></span></div></div>
         <div class="dc-body">
           <img class="dc-art" src="assets/claude-working.gif" alt="" width="96" height="96">
           <div class="dc-info">
@@ -273,34 +238,13 @@
     </section>
 
     <section class="block wrap">
-      <h2>Three things, all automatic.</h2>
-      <div class="cards">
-        <article class="card">
-          <div class="visual"><span class="pill">Working</span><span class="arrow">&rarr;</span><span class="pill">Thinking</span><span class="arrow">&rarr;</span><span class="pill">Waiting on you</span></div>
-          <h3>A card that follows Claude</h3>
-          <p>Each state has its own crab, and a &ldquo;Just shipped&rdquo; frame pops up after a git push or commit.</p>
-        </article>
-        <article class="card">
-          <div class="visual"><span class="pill">Opus 5.6</span><span class="pill">48.2k tokens</span></div>
-          <h3>Model, tokens and time</h3>
-          <p>The model, the token count and how long you've been working.</p>
-        </article>
-        <article class="card">
-          <div class="visual"><span class="pill">claude-rpc serve</span><span class="pill">claude-rpc wrapped</span></div>
-          <h3>Stats on your side</h3>
-          <p>A dashboard, daily recap, per-project time and year in review from your transcripts.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="block wrap">
-      <h2>It even changes the picture.</h2>
-      <p class="sub">A different pixel crab for every state &mdash; and the voice badge comes with it, nothing to upload.</p>
+      <h2>Every state has its own icon.</h2>
+      <p class="sub">A sleeping crab for idle, one at a laptop for thinking, one hammering for working &mdash; the voice badge comes with it, nothing to upload.</p>
       <div class="frames">
         <figure><img src="assets/claude-idle.gif" alt="Idle icon: a sleeping coral crab with its eyes closed" loading="lazy"><figcaption>Idle</figcaption></figure>
         <figure><img src="assets/claude-thinking.gif" alt="Thinking icon: the crab typing on a laptop" loading="lazy"><figcaption>Thinking</figcaption></figure>
-        <figure><img src="assets/claude-working.gif" alt="Working icon: the crab hammering a nail" loading="lazy"><figcaption>Working</figcaption></figure>
-        <figure><img src="assets/claude-app-icon.png" alt="Claude Code app icon: the crab in a hard hat" loading="lazy"><figcaption>Voice badge</figcaption></figure>
+        <figure><img src="assets/claude-working.gif" alt="Working icon: the crab in a hard hat hammering a nail" loading="lazy"><figcaption>Working</figcaption></figure>
+        <figure><img src="assets/claude-app-icon.png" alt="Claude app icon: the crab in a hard hat with its hammer and cone" loading="lazy"><figcaption>Voice badge</figcaption></figure>
       </div>
     </section>
 
@@ -344,7 +288,7 @@
     <section class="block wrap">
       <h2>This is what your friends see.</h2>
       <div class="dc">
-        <div class="dc-head"><span class="dc-avatar">J</span><div><b>jules <img id="dcBadge" class="dc-badge" src="assets/openchamber-app-icon.png" alt="" width="18" height="18"></b><span>Playing <strong id="dcApp">OpenChamber</strong></span></div></div>
+        <div class="dc-head"><span class="dc-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></span><div><b>discord <img id="dcBadge" class="dc-badge" src="assets/openchamber-app-icon.png" alt="" width="18" height="18"></b><span>Playing <strong id="dcApp">OpenChamber</strong></span></div></div>
         <div class="dc-body">
           <img id="dcImg" class="dc-art" src="assets/openchamber-working.gif" alt="" width="96" height="96">
           <div class="dc-info">
@@ -357,27 +301,6 @@
       <div class="switch" role="group" aria-label="Preview app">
         <button type="button" data-client="openchamber" aria-pressed="true"><img src="assets/openchamber-idle.png" alt="" width="20" height="20">OpenChamber</button>
         <button type="button" data-client="opencode" aria-pressed="false"><img src="assets/opencode-idle.png" alt="" width="20" height="20">OpenCode</button>
-      </div>
-    </section>
-
-    <section class="block wrap">
-      <h2>Three things, all automatic.</h2>
-      <div class="cards">
-        <article class="card">
-          <div class="visual"><img src="assets/openchamber-idle.png" alt="" width="30" height="30"><img src="assets/opencode-idle.png" alt="" width="30" height="30"></div>
-          <h3>Which app you're on</h3>
-          <p>OpenChamber gets the cube, OpenCode gets the frame. It switches the second you switch apps.</p>
-        </article>
-        <article class="card">
-          <div class="visual"><span class="pill">Thinking&hellip;</span><span class="arrow">&rarr;</span><span class="pill">running git status</span></div>
-          <h3>What you're doing</h3>
-          <p>&ldquo;Thinking&rdquo;, &ldquo;running npm test&rdquo;, &ldquo;editing app.tsx&rdquo; &mdash; read straight from your session.</p>
-        </article>
-        <article class="card">
-          <div class="visual"><span class="pill">DeepSeek V4.1 Flash</span><span class="pill">2.2M tokens</span></div>
-          <h3>Model + tokens</h3>
-          <p>Your model, the timer and the tokens you've used.</p>
-        </article>
       </div>
     </section>
 
@@ -476,11 +399,11 @@
   tabs.forEach(function (t) {
     t.addEventListener('click', function () {
       var area = t.getAttribute('data-go');
-      if (location.hash.slice(1) === area) { show(area); window.scrollTo({ top: 0 }); }
+      if (location.hash.slice(1) === area) { show(area); window.scrollTo(0, 0); }
       else location.hash = area;
     });
   });
-  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); window.scrollTo({ top: 0 }); });
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); window.scrollTo(0, 0); });
   show(location.hash.slice(1) || 'openchamber');
 
   // copy buttons
