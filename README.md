@@ -1,6 +1,6 @@
-﻿# openchamber-rpc
+# openchamber-rpc
 
-Discord Rich Presence for **OpenChamber** and **OpenCode** â€” one tiny daemon, one card, that follows whichever client you are using, with live model, project, tool and token stats, and its own icon set for each client.
+Discord Rich Presence for **OpenChamber** and **OpenCode** — one tiny daemon, one card, that follows whichever client you are using, with live model, project, tool and token stats, and its own icon set for each client.
 
 [![npm](https://img.shields.io/npm/v/openchamber-rpc)](https://www.npmjs.com/package/openchamber-rpc)
 [![license](https://img.shields.io/npm/l/openchamber-rpc)](LICENSE)
@@ -22,10 +22,10 @@ OpenChamber and OpenCode share one engine: the same server, the same database (`
 
 | You are using | Card name | Icons |
 | --- | --- | --- |
-| OpenChamber | `OpenChamber` | the cube â€” <img src="assets/openchamber-idle.png" width="18" valign="middle" alt=""> white hexagon frame with a gray top face on a dark tile; the tile turns blue while working |
-| OpenCode | `OpenCode` | the frame â€” <img src="assets/opencode-idle.png" width="18" valign="middle" alt=""> white rectangle with the gray inner block on a dark tile; the tile turns orange while working |
+| OpenChamber | `OpenChamber` | the cube — <img src="assets/openchamber-idle.png" width="18" valign="middle" alt=""> white hexagon frame with a gray top face on a dark tile; the tile turns blue while working |
+| OpenCode | `OpenCode` | the frame — <img src="assets/opencode-idle.png" width="18" valign="middle" alt=""> white rectangle with the gray inner block on a dark tile; the tile turns orange while working |
 
-No plugins, no config for the clients themselves, zero npm dependencies, no Discord bot â€” just the Discord desktop app you already have running.
+No plugins, no config for the clients themselves, zero npm dependencies, no Discord bot — just the Discord desktop app you already have running.
 
 ---
 
@@ -36,8 +36,8 @@ While a turn is running:
 ```
 OpenChamber
 Working in Vexia Bot
-DeepSeek V4.1 Flash Â· running git status
-â± 01:12
+DeepSeek V4.1 Flash · running git status
+⏱ 01:12
 ```
 
 or, for an OpenCode session:
@@ -45,17 +45,17 @@ or, for an OpenCode session:
 ```
 OpenCode
 Thinking in notes
-GPT-6.3 Astra Â· high effort
-â± 00:04
+GPT-6.3 Astra · high effort
+⏱ 00:04
 ```
 
-- **Working** â€” a tool is executing. The line after the model names the tool in plain words: `running git status`, `editing App.tsx`, `reading config.json`, `searching the code`, `fetching example.com`, `running node`, `subagent: explore the repo`, `compacting context`, `responding`, â€¦
-- **Thinking** â€” the model is reasoning, between tool calls or before its first one.
-- **Idle** â€” the last turn finished. The card rests on `Idle in Vexia Bot` and cycles every 12 s to `This chat Â· 1.8M tokens` with the input / output / thinking split. After `staleMin` minutes without any session writes (default 10) the card clears itself.
+- **Working** — a tool is executing. The line after the model names the tool in plain words: `running git status`, `editing App.tsx`, `reading config.json`, `searching the code`, `fetching example.com`, `running node`, `subagent: explore the repo`, `compacting context`, `responding`, …
+- **Thinking** — the model is reasoning, between tool calls or before its first one.
+- **Idle** — the last turn finished. The card rests on `Idle in Vexia Bot` and cycles every 12 s to `This chat · 1.8M tokens` with the input / output / thinking split. After `staleMin` minutes without any session writes (default 10) the card clears itself.
 - The big image is an animated GIF: pulsing dots while thinking, the client's glyph bouncing with a little glow under it while working.
-- The hover text under the image carries the session counters: `DeepSeek V4.1 Flash Â· max effort Â· 2.1M tokens` / `Reasoning with DeepSeek V4.1 Flash` / `1.8M tokens in this chat`.
+- The hover text under the image carries the session counters: `DeepSeek V4.1 Flash · max effort · 2.1M tokens` / `Reasoning with DeepSeek V4.1 Flash` / `1.8M tokens in this chat`.
 
-Nothing is sent to any server of ours â€” the daemon reads the local database and talks to Discord over its local socket.
+Nothing is sent to any server of ours — the daemon reads the local database and talks to Discord over its local socket.
 
 ## Requirements
 
@@ -63,7 +63,6 @@ Nothing is sent to any server of ours â€” the daemon reads the local databa
 - **Windows, macOS or Linux** — autostart is the registry `Run` key on Windows, a LaunchAgent on macOS and a systemd user unit on Linux (`systemctl --user`). Windows and Linux (Node 24, Debian container) were exercised end-to-end; the macOS LaunchAgent is implemented but untested.
 - **Discord desktop app running** on the same machine (RPC does not work through the web client or on phones)
 - **OpenChamber** and/or **OpenCode** installed, with at least one session in the last `staleMin` minutes when you want the card to show
-- A Discord **Application ID** of your own (free, takes a minute â€” see below)
 
 ## Install
 
@@ -80,7 +79,7 @@ npm install -g openchamber-rpc
 openchamber-rpc setup
 ```
 
-`setup` installs the package globally when run through `npx` (so autostart keeps working after the npx cache is cleaned), writes `~/.openchamber-rpc/config.json`, registers autostart (Windows `Run` key, macOS LaunchAgent, Linux systemd user unit â€” Linux needs `systemctl --user`), and starts the daemon.
+`setup` installs the package globally when run through `npx` (so autostart keeps working after the npx cache is cleaned), writes `~/.openchamber-rpc/config.json`, registers autostart (Windows `Run` key, macOS LaunchAgent, Linux systemd user unit — Linux needs `systemctl --user`), and starts the daemon.
 
 From a clone (development or your own fork):
 
@@ -88,17 +87,19 @@ From a clone (development or your own fork):
 git clone https://github.com/Doozyed/openchamber-rpc.git
 cd openchamber-rpc
 node bin/openchamber-rpc.js setup
-node --test test/
+npm test
 ```
 
 That's it for the daemon. Now give it a face.
 
-## Your Discord application (the Application ID)
+## Discord application (the Application ID)
 
-Discord only shows a Rich Presence for a registered application, and shows that application's name/icon in the activity and as the badge in voice channels. Create one â€” it is free and takes a minute:
+openchamber-rpc ships with its own Discord application baked in (`1587975464658673707`, the OpenChamber app), so there is nothing to set up: the voice-channel badge shows the OpenChamber cube, and the card name follows the client you are using.
 
-1. Open the [Discord Developer Portal](https://discord.com/developers/applications) â†’ **New Application**.
-2. Name it `OpenChamber` and upload [`assets/openchamber-app-icon.png`](assets/openchamber-app-icon.png) as the app icon (or name it `OpenCode` with [`assets/opencode-app-icon.png`](assets/opencode-app-icon.png) â€” see the note below).
+> **One application per client ID.** The card name (`OpenChamber` / `OpenCode`) and the card's large image switch per session, but the little badge Discord paints next to you in a voice channel is the icon of the Discord application whose ID the daemon connects with. If you use OpenCode every day and want its badge, make a free app of your own:
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) → **New Application**.
+2. Name it `OpenCode` and upload [`assets/opencode-app-icon.png`](assets/opencode-app-icon.png) as the app icon.
 3. Copy the **Application ID** from the General Information page.
 4. Tell openchamber-rpc about it and restart:
 
@@ -107,9 +108,7 @@ openchamber-rpc client 123456789012345678
 openchamber-rpc restart
 ```
 
-> **One application per client ID.** The card name (`OpenChamber` / `OpenCode`) and the card's large image switch per session, but the little badge Discord paints next to you in a voice channel is the icon of the Discord application whose ID the daemon connects with, so it stays whatever you uploaded. Pick the icon of the client you use most. Nothing else in the card depends on which app icon you uploaded â€” the `openchamber-*` / `opencode-*` artwork in `assets/` is what the card itself shows.
-
-The daemon only needs the ID while connecting. If the ID is missing or wrong, `openchamber-rpc doctor` says so and the card stays off; everything else (session detection, stats) still works.
+The card itself does not depend on which app icon you pick: the `openchamber-*` / `opencode-*` artwork in `assets/` is what the activity shows. The daemon only needs the ID while connecting; if it is missing or wrong, `openchamber-rpc doctor` says so and the card stays off, and everything else (session detection, stats) still works.
 
 ## Commands
 
@@ -135,9 +134,9 @@ $ openchamber-rpc preview
 {
   "name": "OpenChamber",
   "details": "Working in Vexia Bot",
-  "state": "DeepSeek V4.1 Flash Â· running git status",
+  "state": "DeepSeek V4.1 Flash · running git status",
   "largeImageKey": "https://raw.githubusercontent.com/Doozyed/openchamber-rpc/main/assets/openchamber-working.gif",
-  "largeImageText": "DeepSeek V4.1 Flash Â· max effort Â· 1.8M tokens",
+  "largeImageText": "DeepSeek V4.1 Flash · max effort · 1.8M tokens",
   "startTimestamp": 1798645123456
 }
 ```
@@ -148,7 +147,7 @@ $ openchamber-rpc preview
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `clientId` | `""` | Discord **Application ID** used for the RPC handshake. Set it with `openchamber-rpc client <id>`. |
+| `clientId` | `"1587975464658673707"` | Discord **Application ID** used for the RPC handshake. Default is the bundled OpenChamber app; change it with `openchamber-rpc client <id>`. |
 | `appName` | `"auto"` | Name printed on the card. `"auto"` follows the detected client (`OpenChamber` / `OpenCode`); any other string is used for both. |
 | `private` | `false` | Hide project / session titles; the second line falls back to the client name. |
 | `showElapsed` | `true` | Show the running turn timer while working or thinking. |
@@ -159,7 +158,7 @@ $ openchamber-rpc preview
 | `writeWindowMs` | `20000` | Window for the limit above. Discord drops the whole presence if pushed past ~5 writes / 20 s. |
 | `keepaliveSec` | `60` | Re-send an unchanged card after this many seconds; `0` turns it off. |
 | `rotationMs` | `12000` | Idle cards cycle through their info frames at this interval. |
-| `buttons` | `[]` | Up to 2 link buttons: `[{ "label": "â€¦", "url": "https://â€¦" }]`. |
+| `buttons` | `[]` | Up to 2 link buttons: `[{ "label": "…", "url": "https://…" }]`. |
 | `images.openchamber` | cube icons | `{ idle, thinking, working }` URLs for OpenChamber sessions. |
 | `images.opencode` | frame icons | `{ idle, thinking, working }` URLs for OpenCode sessions. |
 
@@ -185,19 +184,19 @@ A custom mirror for the icons is just three URLs per client:
 ## How it works
 
 - **Source of truth: the OpenCode server database.** `node:sqlite` in read-only mode opens `~/.local/share/opencode/opencode.db` (also checked: `$XDG_DATA_HOME/opencode/opencode.db`, on Windows `%LOCALAPPDATA%\opencode\opencode.db`, on macOS `~/Library/Application Support/opencode/opencode.db`; overridable with `OPENCODE_DB` or `OPENCODE_DATA_DIR`). Nothing in the database is ever modified.
-- **Which client wrote a session.** OpenChamber tags its sessions with an `openchamber` key in `session_v2.metadata` (its turn/recap/permission state) and keeps ad-hoc chats under `.../openchamber/chats/<date>/session-<id>`. A session carrying either marker is `OpenChamber`; every other session in the shared database is `OpenCode`. That is the whole rule â€” no process scanning, no window titles, no config.
+- **Which client wrote a session.** OpenChamber tags its sessions with an `openchamber` key in `session_v2.metadata` (its turn/recap/permission state) and keeps ad-hoc chats under `.../openchamber/chats/<date>/session-<id>`. A session carrying either marker is `OpenChamber`; every other session in the shared database is `OpenCode`. That is the whole rule — no process scanning, no window titles, no config.
 - **Which session is live.** `time_busy > time_idle` (the same rule OpenCode's own session projector uses for "running"). A busy session always wins over an idle one, top-level sessions beat subagent children, and silence clears the card after `staleMin` minutes.
 - **What the session is doing.** For a busy session the daemon reads the newest message: a running tool part gives **working** plus the tool label; a trailing reasoning part or a fresh user/server-side message gives **thinking**; a trailing text part gives **responding**; a running compaction gives **compacting context**. Idle sessions land on the resting card.
-- **Discord transport.** Zero-dependency IPC client: named pipes `\\?\pipe\discord-ipc-0â€¦9` on Windows, `$TMPDIR/discord-ipc-N` (and flatpak/snap dirs) on Linux/macOS. Handshake, `SET_ACTIVITY`, clearing on exit, backoff and reconnect all handled; writes are paced (`minWriteGapMs` / `maxWritesPerWindow` / `keepaliveSec`).
+- **Discord transport.** Zero-dependency IPC client: named pipes `\\?\pipe\discord-ipc-0…9` on Windows, `$TMPDIR/discord-ipc-N` (and flatpak/snap dirs) on Linux/macOS. Handshake, `SET_ACTIVITY`, clearing on exit, backoff and reconnect all handled; writes are paced (`minWriteGapMs` / `maxWritesPerWindow` / `keepaliveSec`).
 
 ## Troubleshooting
 
-- `openchamber-rpc doctor` â€” Node version, config, database path and newest session, client id, Discord socket, daemon, autostart, icon URLs.
-- `openchamber-rpc status` â€” daemon state, Discord connection, the live session and what the card would show.
-- **No card at all** â†’ Discord desktop not running, `clientId` not set, or no session written in the last `staleMin` minutes. Check `openchamber-rpc status`; `openchamber-rpc preview` should always print a card if a recent session exists.
-- **`database` line says nothing found** â†’ check the path `doctor` prints, or point `OPENCODE_DB` at your `opencode.db`.
-- **Card shows `OpenCode` icons for an OpenChamber session** â†’ the session has neither an `openchamber` metadata key nor an `openchamber/chats` directory; that is how OpenChamber wrote it.
-- **Nothing after a Discord restart** â†’ the daemon reconnects on its own within a minute; `openchamber-rpc restart` forces it immediately.
+- `openchamber-rpc doctor` — Node version, config, database path and newest session, client id, Discord socket, daemon, autostart, icon URLs.
+- `openchamber-rpc status` — daemon state, Discord connection, the live session and what the card would show.
+- **No card at all** → Discord desktop not running, `clientId` missing or wrong, or no session written in the last `staleMin` minutes. Check `openchamber-rpc status`; `openchamber-rpc preview` should always print a card if a recent session exists.
+- **`database` line says nothing found** → check the path `doctor` prints, or point `OPENCODE_DB` at your `opencode.db`.
+- **Card shows `OpenCode` icons for an OpenChamber session** → the session has neither an `openchamber` metadata key nor an `openchamber/chats` directory; that is how OpenChamber wrote it.
+- **Nothing after a Discord restart** → the daemon reconnects on its own within a minute; `openchamber-rpc restart` forces it immediately.
 
 ## Uninstall
 
@@ -210,6 +209,6 @@ npm uninstall -g openchamber-rpc
 
 ## Credits & license
 
-MIT. Built on a fork of [rar-file/claude-rpc](https://github.com/rar-file/claude-rpc) â€” the write pacing, reconnect strategy and activity field hygiene follow its work; the Claude session reader is replaced with an OpenCode/OpenChamber database reader, and the presence, icons and card design are new. The Discord IPC client is original to the claude-rpc family of tools (zero dependencies). Icon artwork is original to this project; the OpenCode mark follows the OpenCode project's logo, the OpenChamber cube follows the OpenChamber app icon.
+MIT. Built on a fork of [rar-file/claude-rpc](https://github.com/rar-file/claude-rpc) — the write pacing, reconnect strategy and activity field hygiene follow its work; the Claude session reader is replaced with an OpenCode/OpenChamber database reader, and the presence, icons and card design are new. The Discord IPC client is original to the claude-rpc family of tools (zero dependencies). Icon artwork is original to this project; the OpenCode mark follows the OpenCode project's logo, the OpenChamber cube follows the OpenChamber app icon.
 
 See [LICENSE](LICENSE).

@@ -10,12 +10,13 @@ import os from 'node:os';
 export const ICONS_BASE = 'https://raw.githubusercontent.com/Doozyed/openchamber-rpc/main/assets';
 
 // clientId is the Application ID of the Discord application openchamber-rpc
-// uses for the local RPC handshake. Discord shows that application's icon as
-// the voice-chat badge, and the activity `name` (see appName) is what it prints
-// after "Playing". Create your own app (name OpenChamber, icon: the OpenChamber
-// cube from assets/openchamber-app-icon.png) and put its ID here.
+// uses for the local RPC handshake. Default is the OpenChamber app published
+// with this project, so the voice-chat badge is the OpenChamber cube out of
+// the box; Discord prints the activity `name` (see appName) after "Playing".
+// Point it at your own app with `openchamber-rpc client <id>` (e.g. one made
+// with assets/opencode-app-icon.png for the OpenCode badge).
 export const DEFAULT_CONFIG = {
-  clientId: '',
+  clientId: '1587975464658673707',
   // 'auto' = the detected client name (OpenChamber or OpenCode); any other string is used as-is.
   appName: 'auto',
   // Hide project/session names on the card.
@@ -61,12 +62,15 @@ export function mergeConfig(user = {}) {
   const u = user && typeof user === 'object' && !Array.isArray(user) ? user : {};
   const ui = u.images && typeof u.images === 'object' && !Array.isArray(u.images) ? u.images : {};
   const brand = (name) => ({ ...DEFAULT_CONFIG.images[name], ...(ui[name] && typeof ui[name] === 'object' ? ui[name] : {}) });
-  return {
+  const merged = {
     ...DEFAULT_CONFIG,
     ...u,
     images: { openchamber: brand('openchamber'), opencode: brand('opencode') },
     buttons: Array.isArray(u.buttons) ? u.buttons : DEFAULT_CONFIG.buttons,
   };
+  // An empty clientId in an old config file means "unset": fall back to the bundled app.
+  if (typeof merged.clientId !== 'string' || !merged.clientId.trim()) merged.clientId = DEFAULT_CONFIG.clientId;
+  return merged;
 }
 
 // → { config, error, exists }. A broken config file falls back to defaults and

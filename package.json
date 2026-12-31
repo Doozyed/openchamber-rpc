@@ -1,6 +1,6 @@
 {
   "name": "openchamber-rpc",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Discord Rich Presence for OpenChamber and OpenCode — one card that follows whichever client you are using, with live model, project, tool and token stats, and dedicated icons for both.",
   "type": "module",
   "license": "MIT",

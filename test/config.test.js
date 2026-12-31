@@ -23,6 +23,9 @@ test('mergeConfig merges both icon brands key by key and keeps unknown keys', ()
   assert.equal(merged.images.opencode.idle, DEFAULT_CONFIG.images.opencode.idle);
   assert.equal(merged.appName, 'auto');
   assert.equal(merged.clientId, DEFAULT_CONFIG.clientId);
+  assert.equal(mergeConfig({ clientId: '' }).clientId, '1587975464658673707');
+  assert.equal(mergeConfig({ clientId: '  ' }).clientId, '1587975464658673707');
+  assert.equal(mergeConfig({ clientId: '999' }).clientId, '999');
   assert.equal(merged.unknownKey, 1);
   assert.deepEqual(mergeConfig({ buttons: [] }).buttons, []);
   assert.deepEqual(mergeConfig({ buttons: 'nope' }).buttons, DEFAULT_CONFIG.buttons);
@@ -31,8 +34,8 @@ test('mergeConfig merges both icon brands key by key and keeps unknown keys', ()
   assert.ok(rpcHome({}).endsWith('.openchamber-rpc'));
 });
 
-test('default icons: six distinct URLs on the openchamber-rpc repo, clientId is a placeholder', () => {
-  assert.equal(DEFAULT_CONFIG.clientId, '');
+test('default icons: six distinct URLs on the openchamber-rpc repo, clientId is the OpenChamber app', () => {
+  assert.equal(DEFAULT_CONFIG.clientId, '1587975464658673707');
   const urls = [
     ...Object.values(DEFAULT_CONFIG.images.openchamber),
     ...Object.values(DEFAULT_CONFIG.images.opencode),
@@ -58,7 +61,7 @@ test('ensureConfigFile + loadConfig round-trip', () => {
     assert.equal(loaded.exists, true);
     assert.equal(loaded.error, null);
     assert.equal(loaded.config.images.opencode.working, DEFAULT_CONFIG.images.opencode.working);
-    assert.equal(loaded.config.clientId, '');
+    assert.equal(loaded.config.clientId, '1587975464658673707');
 
     const next = updateConfig({ private: true }, env);
     assert.equal(next.private, true);
